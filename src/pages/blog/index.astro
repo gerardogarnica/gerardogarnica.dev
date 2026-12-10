@@ -1,34 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostDate from '../../components/PostDate.astro';
-import { PILLARS } from '../../consts';
-import { getPosts, postStatus, postUrl } from '../../lib/posts';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/posts';
 
 const posts = await getPosts();
+const lead =
+  'Arquitectura, .NET, EF Core e IA, explicados en español con ejemplos de proyectos reales.';
 ---
 
-<BaseLayout
-  title="Blog"
-  description="Todos los artículos sobre .NET moderno, en español."
->
-  <main>
-    <h1>Blog</h1>
-    {posts.length === 0 ? (
-      <p>Todavía no hay artículos publicados.</p>
-    ) : (
-      <ul>
-        {posts.map((post) => {
-          const status = postStatus(post);
-          return (
-            <li>
-              <a href={postUrl(post)}>{post.data.title}</a> ·{' '}
-              {PILLARS[post.data.pillar]} ·{' '}
-              <PostDate date={post.data.pubDate} />
-              {status !== 'publicado' && ` · ${status}`}
-            </li>
-          );
-        })}
-      </ul>
-    )}
-  </main>
+<BaseLayout title="Blog" description={lead}>
+  <PostList title="Blog" lead={lead} posts={posts} />
 </BaseLayout>

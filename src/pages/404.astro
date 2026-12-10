@@ -1,16 +1,36 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
 ---
 
 <BaseLayout
   title="Página no encontrada"
   description="La página que buscas no existe."
 >
-  <main>
-    <h1>Página no encontrada</h1>
-    <p>La página que buscas no existe o cambió de dirección.</p>
-    <p>
-      <a href="/">Volver al inicio</a>
+  <div class="container-site flex flex-col gap-8 pt-14 pb-20">
+    <p class="font-mono text-[15px] text-accent">
+      <span class="text-subtle" aria-hidden="true">
+        //{' '}
+      </span>
+      Error 404
     </p>
-  </main>
+    <PageHeader
+      title="Página no encontrada"
+      lead="La página que buscas no existe o cambió de dirección."
+    />
+    <div class="flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="rounded-[10px] bg-accent px-[22px] py-3.5 text-[15px] font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent"
+      >
+        Volver al inicio
+      </a>
+      <a
+        href="/blog/"
+        class="rounded-[10px] border border-control px-[22px] py-[13px] text-[15px] font-semibold text-fg no-underline hover:border-accent hover:text-fg"
+      >
+        Ir al blog
+      </a>
+    </div>
+  </div>
 </BaseLayout>

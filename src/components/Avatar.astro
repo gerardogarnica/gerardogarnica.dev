@@ -1,0 +1,53 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { SITE_NAME } from '../consts';
+
+interface Props {
+  /** hero: 256 px (portada); signature: 72 px (firma); meta: 40 px (cabecera del artículo). */
+  size: 'hero' | 'signature' | 'meta';
+  /** Texto alternativo; vacío si el nombre ya aparece al lado. */
+  alt?: string;
+  class?: string;
+}
+
+const { size, alt = SITE_NAME, class: className } = Astro.props;
+
+const SIZES = {
+  hero: { px: 256, border: 'border-3', text: 'text-6xl' },
+  signature: { px: 72, border: 'border', text: 'text-xl' },
+  meta: { px: 40, border: 'border', text: 'text-xs' },
+} as const;
+const { px, border, text } = SIZES[size];
+
+// La foto es opcional: mientras src/assets/gerardo.jpg no exista se muestra "GG".
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/gerardo.jpg',
+  { eager: true },
+);
+const photo = Object.values(photos)[0]?.default;
+
+const base = `shrink-0 rounded-full border-accent ${border} ${className ?? ''}`;
+---
+
+{photo ? (
+  <Image
+    src={photo}
+    alt={alt}
+    width={px}
+    height={px}
+    densities={[1, 2]}
+    class={`${base} object-cover`}
+    style={{ width: `${px}px`, height: `${px}px` }}
+  />
+) : (
+  <span
+    class={`${base} flex items-center justify-center bg-avatar font-mono font-bold text-muted select-none ${text}`}
+    style={{ width: `${px}px`, height: `${px}px` }}
+    role={alt ? 'img' : undefined}
+    aria-label={alt || undefined}
+    aria-hidden={alt ? undefined : 'true'}
+  >
+    GG
+  </span>
+)}

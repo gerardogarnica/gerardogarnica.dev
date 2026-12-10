@@ -1,0 +1,12 @@
+---
+import Avatar from './Avatar.astro';
+import { AUTHOR_BIO, SITE_NAME } from '../consts';
+---
+
+<div class="flex flex-wrap items-center gap-5 rounded-2xl border border-border p-6">
+  <Avatar size="signature" alt="" />
+  <div class="flex min-w-0 flex-[1_1_280px] flex-col gap-1.5">
+    <span class="font-display text-lg font-bold text-fg">{SITE_NAME}</span>
+    <span class="text-[15px] leading-relaxed text-muted">{AUTHOR_BIO}</span>
+  </div>
+</div>

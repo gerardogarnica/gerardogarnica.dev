@@ -1,0 +1,49 @@
+---
+title: 'Artículo de prueba'
+description: 'Artículo en borrador para validar la colección, el resaltado de código y los componentes del artículo.'
+pillar: arquitectura
+tags: ['prueba']
+draft: true
+---
+
+Este artículo existe solo para validar el sitio. Se ve con `pnpm dev`, pero no se publica en producción ni en el RSS.
+
+## Qué valida
+
+- La colección `blog` y su schema.
+- El renderizado de MDX: encabezados, listas, código y componentes.
+- El resaltado de sintaxis con Shiki y la cabecera de los bloques de código.
+- La tabla de contenidos, generada con los `h2`.
+
+## Un bloque de código en C#
+
+El caso de uso solo conoce interfaces. No sabe si detrás hay PostgreSQL, un archivo o un mock en un test:
+
+```csharp title="CrearPedidoHandler.cs"
+public sealed class CrearPedidoHandler(IPedidoRepositorio repo)
+{
+    public async Task<Result<Guid>> Handle(CrearPedido comando, CancellationToken ct)
+    {
+        var pedido = Pedido.Crear(comando.ClienteId, comando.Lineas);
+        await repo.Agregar(pedido, ct);
+        return pedido.Id;
+    }
+}
+```
+
+<Callout>
+  No necesitas cuatro proyectos para empezar. Las mismas reglas funcionan con
+  carpetas dentro de uno solo.
+</Callout>
+
+## Un bloque sin nombre de archivo
+
+Sin `title`, la cabecera muestra el lenguaje:
+
+```bash
+dotnet new webapi -n Pedidos.Api
+```
+
+## Conclusión
+
+Si ves los bloques resaltados, con su cabecera y el botón **Copiar**, todo funciona.

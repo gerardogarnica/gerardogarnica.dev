@@ -2,45 +2,123 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import AuthorBio from '../../components/AuthorBio.astro';
+import Avatar from '../../components/Avatar.astro';
+import Callout from '../../components/Callout.astro';
 import PostDate from '../../components/PostDate.astro';
-import { PILLARS, SITE_NAME } from '../../consts';
-import { formatDate, getPosts, postStatus, type Post } from '../../lib/posts';
+import SubscribeForm from '../../components/SubscribeForm.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import { SITE_NAME } from '../../consts';
+import { pillarName, pillarUrl } from '../../lib/pillars';
+import {
+  formatDate,
+  getPosts,
+  postStatus,
+  relatedPosts,
+  type Post,
+} from '../../lib/posts';
+import { readingTime } from '../../lib/reading-time';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, related: relatedPosts(post, posts) },
+  }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   post: Post;
+  related: Post[];
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, related } = Astro.props;
+const { Content, headings } = await render(post);
 const { title, description, pubDate, updatedDate, pillar } = post.data;
 const status = postStatus(post);
+const minutes = readingTime(post.body);
 ---
 
 <BaseLayout title={title} description={description}>
-  <main>
-    <article>
-      <header>
-        {status === 'borrador' && <p>Borrador: no se publica en producción.</p>}
-        {status === 'programado' && pubDate && (
-          <p>Programado: se publica el {formatDate(pubDate)}.</p>
+  <div class="container-site flex flex-col gap-12 pt-14 pb-20">
+    <div class="grid grid-cols-1 gap-y-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-x-14">
+      <header class="flex max-w-[760px] flex-col gap-5 lg:col-span-2">
+        {status !== 'publicado' && (
+          <p class="w-fit rounded-full border border-callout-border bg-callout-bg px-3 py-1 text-[13px] text-fg">
+            {status === 'borrador'
+              ? 'Borrador: no se publica en producción.'
+              : `Programado: se publica el ${pubDate ? formatDate(pubDate) : ''}.`}
+          </p>
         )}
-        <p>{PILLARS[pillar]}</p>
-        <h1>{title}</h1>
-        <p>
-          Por {SITE_NAME} · <PostDate date={pubDate} />
+        <a
+          href={pillarUrl(pillar)}
+          class="w-fit text-[13px] font-semibold tracking-[0.08em] uppercase no-underline"
+        >
+          {pillarName(pillar)}
+        </a>
+        <h1 class="text-[34px] leading-[1.1] tracking-[-0.02em] sm:text-5xl">
+          {title}
+        </h1>
+        <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
+          <Avatar size="meta" alt="" />
+          <span class="font-medium text-fg">{SITE_NAME}</span>
+          <span class="whitespace-nowrap">
+            <span aria-hidden="true">· </span>
+            <PostDate date={pubDate} />
+          </span>
           {updatedDate && (
-            <>
-              · actualizado el <PostDate date={updatedDate} />
-            </>
+            <span class="whitespace-nowrap">
+              <span aria-hidden="true">· </span>Actualizado el{' '}
+              <PostDate date={updatedDate} />
+            </span>
           )}
-        </p>
+          <span class="whitespace-nowrap">
+            <span aria-hidden="true">· </span>
+            {minutes} min de lectura
+          </span>
+        </div>
       </header>
-      <Content />
-    </article>
-  </main>
+
+      <aside
+        aria-label="Tabla de contenidos"
+        class="lg:sticky lg:top-28 lg:col-start-2 lg:row-start-2 lg:self-start lg:pt-2"
+      >
+        <TableOfContents headings={headings} />
+      </aside>
+
+      <div class="flex min-w-0 flex-col gap-12 lg:col-start-1 lg:row-start-2">
+        <article class="article-body">
+          <Content components={{ Callout }} />
+        </article>
+        <AuthorBio />
+      </div>
+    </div>
+
+    <SubscribeForm
+      inputId="email-articulo"
+      variant="article"
+      title="¿Te sirvió? Recibe el próximo en tu correo"
+      text="Un artículo cada dos jueves. Te das de baja cuando quieras."
+    />
+
+    {related.length > 0 && (
+      <section class="flex flex-col gap-5" aria-labelledby="sigue-leyendo">
+        <h2 id="sigue-leyendo" class="text-2xl">
+          Sigue leyendo
+        </h2>
+        <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5">
+          {related.map((item) => (
+            <li class="flex [&>a]:flex-1">
+              <ArticleCard post={item} variant="compact" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
 </BaseLayout>
+
+<script>
+  import '../../scripts/copy-code';
+</script>

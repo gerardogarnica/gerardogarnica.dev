@@ -1,0 +1,62 @@
+---
+interface Props {
+  /** Id único del input (hay un formulario por página). */
+  inputId: string;
+  title: string;
+  text: string;
+  /** home: bloque grande · article: bloque al final del artículo. */
+  variant?: 'home' | 'article';
+}
+
+const { inputId, title, text, variant = 'home' } = Astro.props;
+const isHome = variant === 'home';
+const titleId = `${inputId}-titulo`;
+---
+
+<section
+  id="suscribirse"
+  aria-labelledby={titleId}
+  class:list={[
+    'flex flex-wrap items-center rounded-[20px] border border-callout-border bg-surface',
+    isHome ? 'gap-10 p-7 sm:p-12' : 'gap-8 p-7 sm:p-10',
+  ]}
+>
+  <div
+    class:list={[
+      'flex min-w-0 flex-[1_1_380px] flex-col',
+      isHome ? 'gap-3' : 'gap-2.5',
+    ]}
+  >
+    <span class="font-mono text-[15px] font-bold text-accent">NETamente</span>
+    <h2
+      id={titleId}
+      class:list={[
+        isHome ? 'text-[32px] leading-[1.15]' : 'text-[28px] leading-[1.2]',
+      ]}
+    >
+      {title}
+    </h2>
+    <p class="text-base leading-relaxed text-muted">{text}</p>
+  </div>
+  {/* TODO: conectar con Kit. Mientras tanto el formulario no envía nada: el input no tiene `name` y el botón no es de tipo submit. */}
+  <form class="flex min-w-0 flex-[1_1_360px] flex-col gap-2">
+    <label for={inputId} class="text-sm font-medium text-fg">
+      Tu correo
+    </label>
+    <div class="flex flex-wrap gap-2.5">
+      <input
+        id={inputId}
+        type="email"
+        autocomplete="email"
+        placeholder="nombre@ejemplo.com"
+        class="h-12 min-w-0 flex-[1_1_220px] rounded-[10px] border border-control bg-bg px-4 text-[15px] text-fg placeholder:text-muted"
+      />
+      <button
+        type="button"
+        class="h-12 cursor-pointer rounded-[10px] bg-accent px-[22px] text-[15px] font-semibold text-on-accent hover:bg-accent-hover"
+      >
+        Suscribirme
+      </button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,32 @@
+---
+import { SITE_DOMAIN, SITE_NAME, SOCIAL_LINKS } from '../consts';
+
+// Los enlaces sin URL (TODO en consts.ts) no se muestran.
+const links = [
+  { href: SOCIAL_LINKS.github, label: 'GitHub' },
+  { href: SOCIAL_LINKS.linkedin, label: 'LinkedIn' },
+  { href: '/rss.xml', label: 'RSS' },
+].filter((link) => link.href !== '');
+---
+
+<footer class="border-t border-border">
+  <div class="container-site flex flex-wrap justify-between gap-4 py-7 text-sm text-muted">
+    <span>
+      © {SITE_NAME} · {SITE_DOMAIN}
+    </span>
+    <nav aria-label="Redes">
+      <ul class="flex gap-5">
+        {links.map(({ href, label }) => (
+          <li>
+            <a
+              href={href}
+              class="text-muted underline underline-offset-3 hover:text-fg"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</footer>

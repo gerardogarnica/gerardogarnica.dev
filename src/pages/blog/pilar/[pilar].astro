@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { LISTED_PILLARS, type Pillar } from '../../../lib/pillars';
+import type { Post } from '../../../lib/posts';
+import { getPosts } from '../../../lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return LISTED_PILLARS.map((pillar) => ({
+    params: { pilar: pillar.key },
+    props: {
+      pillar,
+      posts: posts.filter((post) => post.data.pillar === pillar.key),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  pillar: Pillar;
+  posts: Post[];
+}
+
+const { pillar, posts } = Astro.props;
+---
+
+<BaseLayout title={`${pillar.name} · Blog`} description={pillar.description}>
+  <PostList
+    title={pillar.name}
+    lead={pillar.description}
+    posts={posts}
+    activePillar={pillar.key}
+  />
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import ArticleCard from './ArticleCard.astro';
+import PageHeader from './PageHeader.astro';
+import { LISTED_PILLARS, pillarUrl, type PillarKey } from '../lib/pillars';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  title: string;
+  lead: string;
+  posts: Post[];
+  /** Pilar activo; sin él, el filtro activo es "Todos". */
+  activePillar?: PillarKey;
+}
+
+const { title, lead, posts, activePillar } = Astro.props;
+
+// Los filtros son enlaces a páginas estáticas, sin JavaScript.
+const filters = [
+  { href: '/blog/', label: 'Todos', active: activePillar === undefined },
+  ...LISTED_PILLARS.map((pillar) => ({
+    href: pillarUrl(pillar.key),
+    label: pillar.name,
+    active: pillar.key === activePillar,
+  })),
+];
+
+const countLabel = `${posts.length} ${posts.length === 1 ? 'artículo' : 'artículos'}`;
+---
+
+<div class="container-site flex flex-col gap-8 pt-14 pb-20">
+  <PageHeader title={title} lead={lead} />
+
+  <nav aria-label="Filtrar por pilar">
+    <ul class="flex flex-wrap gap-2.5">
+      {filters.map(({ href, label, active }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-11 items-center rounded-full border px-[18px] text-sm no-underline',
+              active
+                ? 'border-accent bg-accent font-semibold text-on-accent hover:text-on-accent'
+                : 'border-control font-medium text-fg hover:border-accent hover:text-fg',
+            ]}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <p class="text-sm text-muted" aria-live="polite">
+    {countLabel}
+  </p>
+
+  {posts.length === 0 ? (
+    <p class="border-t border-border pt-7 text-muted">
+      Todavía no hay artículos publicados en esta sección.
+    </p>
+  ) : (
+    <ul class="flex flex-col border-t border-border">
+      {posts.map((post) => (
+        <li>
+          <ArticleCard post={post} variant="row" headingLevel="h2" />
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

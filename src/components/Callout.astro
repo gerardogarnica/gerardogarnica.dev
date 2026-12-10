@@ -1,0 +1,16 @@
+---
+// Recuadro destacado para MDX: <Callout>Texto</Callout>.
+// Se pasa a <Content components={{ Callout }} />, así que no hace falta importarlo.
+---
+
+<aside
+  role="note"
+  class="callout flex gap-3.5 rounded-xl border border-callout-border bg-callout-bg px-5 py-[18px] text-base leading-relaxed text-fg"
+>
+  <span class="font-mono text-base font-bold text-accent" aria-hidden="true">
+    !
+  </span>
+  <div class="min-w-0 [&>*+*]:mt-3">
+    <slot />
+  </div>
+</aside>

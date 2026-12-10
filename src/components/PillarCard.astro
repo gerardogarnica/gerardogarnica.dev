@@ -1,0 +1,27 @@
+---
+import PillarIcon from './PillarIcon.astro';
+import { pillarUrl, type Pillar } from '../lib/pillars';
+
+interface Props {
+  pillar: Pillar;
+}
+
+const { pillar } = Astro.props;
+---
+
+<a
+  href={pillarUrl(pillar.key)}
+  class="flex flex-col gap-2.5 rounded-[14px] border border-border p-6 text-fg no-underline transition-colors hover:border-control hover:text-fg"
+>
+  <div class="mb-1.5 flex items-center justify-between">
+    <span
+      class="flex size-12 items-center justify-center rounded-xl border border-accent/35 bg-accent/12 text-accent"
+      aria-hidden="true"
+    >
+      <PillarIcon icon={pillar.icon} />
+    </span>
+    <span class="font-mono text-sm text-muted">{pillar.number}</span>
+  </div>
+  <h3 class="text-[19px] leading-tight">{pillar.name}</h3>
+  <p class="text-sm leading-relaxed text-muted">{pillar.description}</p>
+</a>

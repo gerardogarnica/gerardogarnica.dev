@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { SITE_TIMEZONE } from '../consts';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -53,13 +54,22 @@ export async function getPublishedPosts(): Promise<PublishedPost[]> {
   return posts.sort(byPubDateDesc);
 }
 
+/** Hasta `limit` artículos del mismo pilar, los más recientes primero. */
+export function relatedPosts(post: Post, posts: Post[], limit = 2): Post[] {
+  return posts
+    .filter(
+      (other) => other.id !== post.id && other.data.pillar === post.data.pillar,
+    )
+    .slice(0, limit);
+}
+
 export function postUrl(post: Post): string {
   return `/blog/${post.id}/`;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('es', {
   dateStyle: 'long',
-  timeZone: 'UTC',
+  timeZone: SITE_TIMEZONE,
 });
 
 export function formatDate(date: Date): string {

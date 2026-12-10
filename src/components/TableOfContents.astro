@@ -1,0 +1,37 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  class?: string;
+}
+
+// Solo los h2. Pendiente: resaltar la sección activa al hacer scroll.
+const items = Astro.props.headings.filter((heading) => heading.depth === 2);
+---
+
+{items.length > 0 && (
+  <nav
+    aria-labelledby="toc-titulo"
+    class:list={['flex flex-col gap-3', Astro.props.class]}
+  >
+    <span
+      id="toc-titulo"
+      class="text-xs font-semibold tracking-[0.08em] text-muted uppercase"
+    >
+      En este artículo
+    </span>
+    <ul class="flex flex-col gap-2.5 border-l border-border pl-4 text-sm">
+      {items.map(({ slug, text }) => (
+        <li>
+          <a
+            href={`#${slug}`}
+            class="text-muted no-underline hover:text-accent"
+          >
+            {text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

@@ -1,37 +1,60 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostDate from '../components/PostDate.astro';
-import { SITE_NAME, SITE_TAGLINE } from '../consts';
-import { getPosts, postStatus, postUrl } from '../lib/posts';
+import ArticleCard from '../components/ArticleCard.astro';
+import Hero from '../components/Hero.astro';
+import PillarCard from '../components/PillarCard.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
+import { LISTED_PILLARS } from '../lib/pillars';
+import { getPosts } from '../lib/posts';
 
-const posts = (await getPosts()).slice(0, 5);
+const posts = (await getPosts()).slice(0, 3);
 ---
 
 <BaseLayout>
-  <main>
-    <h1>{SITE_NAME}</h1>
-    <p>{SITE_TAGLINE}</p>
+  <Hero />
 
-    <h2>Artículos recientes</h2>
-    {posts.length === 0 ? (
-      <p>Todavía no hay artículos publicados.</p>
-    ) : (
-      <ul>
-        {posts.map((post) => {
-          const status = postStatus(post);
-          return (
-            <li>
-              <a href={postUrl(post)}>{post.data.title}</a> ·{' '}
-              <PostDate date={post.data.pubDate} />
-              {status !== 'publicado' && ` · ${status}`}
+  <div class="container-site">
+    <section class="flex flex-col gap-7 py-16" aria-labelledby="recientes">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="recientes" class="text-[28px] sm:text-[32px]">
+          Artículos recientes
+        </h2>
+        <a href="/blog/" class="text-[15px] font-semibold no-underline">
+          Ver todos →
+        </a>
+      </div>
+      {posts.length === 0 ? (
+        <p class="text-muted">Todavía no hay artículos publicados.</p>
+      ) : (
+        <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-6">
+          {posts.map((post) => (
+            <li class="flex">
+              <ArticleCard post={post} variant="card" />
             </li>
-          );
-        })}
-      </ul>
-    )}
+          ))}
+        </ul>
+      )}
+    </section>
 
-    <p>
-      <a href="/blog/">Ver todos los artículos</a>
-    </p>
-  </main>
+    <section class="flex flex-col gap-7 pt-10 pb-16" aria-labelledby="pilares">
+      <h2 id="pilares" class="text-[28px] sm:text-[32px]">
+        De qué escribo
+      </h2>
+      <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
+        {LISTED_PILLARS.map((pillar) => (
+          <li class="flex [&>a]:flex-1">
+            <PillarCard pillar={pillar} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="mt-10 mb-20">
+      <SubscribeForm
+        inputId="email-home"
+        title="Un artículo cada dos jueves, directo a tu correo"
+        text="El artículo completo, con código y sin relleno. Te das de baja cuando quieras."
+      />
+    </div>
+  </div>
 </BaseLayout>

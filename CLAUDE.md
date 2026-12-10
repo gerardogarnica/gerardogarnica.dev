@@ -6,10 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Sitio personal y blog de Gerardo Garnica en gerardogarnica.dev: ".NET moderno, explicado en español". El blog va acompañado del newsletter **NETamente**.
 
-El esqueleto del sitio en Astro ya existe: rutas mínimas sin diseño, la colección del blog, los tokens de diseño y las fuentes. Faltan los componentes visuales (menú, hero, tarjetas), el despliegue con Dokploy y la integración con Kit.
+El sitio en Astro ya tiene la base visual de las maquetas: header, footer, home, artículo, blog con filtros por pilar, Sobre mí y Proyectos. Faltan el despliegue con Dokploy y la integración con Kit (ver "Pendientes").
 
 - `docs/Decisión de Marca.md` es la fuente de verdad de marca, estructura, stack y tono. Consúltalo antes de decidir algo de producto o diseño.
-- `docs/Identidad Visual - Sitio.html` contiene las maquetas del home, el artículo y el blog; `docs/Identidad Visual - Identidad.html`, los conceptos de logo y la hoja de color y tipografía. Son exportaciones empaquetadas: un grep directo no encuentra su contenido. Cada página está en el JSON de `<script type="__bundler/manifest">` como gzip en base64 (campo `data`), y `__bundler/page_order` da el orden. Para revisarlas, decodifícalas a un directorio temporal (por ejemplo con `zlib.gunzipSync` en Node; no hay Python instalado) y busca ahí. Las maquetas usan estilos inline, sin variables CSS.
+- `docs/Identidad Visual - Sitio.html` contiene las maquetas del home, el artículo y el blog; `docs/Identidad Visual - Identidad.html`, los conceptos de logo y la hoja de color y tipografía. Son exportaciones empaquetadas: un grep directo no encuentra su contenido. Cada página está en el JSON de `<script type="__bundler/manifest">` como gzip en base64 (campo `data`), y `__bundler/page_order` da el orden. Para revisarlas, decodifícalas a un directorio temporal (por ejemplo con `zlib.gunzipSync` en Node; no hay Python instalado). Cada página decodificada es a su vez otro paquete: el marcado está en `<script type="__bundler/template">`, como una cadena JSON. Las maquetas usan estilos inline, sin variables CSS. Ignora `support.js`, `<x-dc>`, `<helmet>`, `<sc-for>`, `<sc-if>`, `data-props` y el script `DCLogic`: son del lienzo de diseño.
 
 ## Stack técnico (decidido)
 
@@ -49,17 +49,32 @@ Notas de versiones:
 
 ```
 src/
-  consts.ts            # nombre, title y description del sitio; PILLARS (id → nombre visible)
-  content.config.ts    # colección "blog": glob loader + schema Zod
-  content/blog/        # artículos .md / .mdx; el nombre del archivo es el slug
-  lib/posts.ts         # getPosts(), getPublishedPosts(), postStatus(), postUrl(), formatDate()
-  components/PostDate.astro # <time> con la fecha, o "sin fecha"
-  layouts/BaseLayout.astro  # <html lang="es">, title/description, canonical, RSS, data-theme
-  styles/global.css    # Tailwind, fuentes, tokens de color y tema
-  pages/               # index, blog/index, blog/[slug], sobre-mi, proyectos, 404, rss.xml.ts
+  consts.ts             # nombre, title, description, bio, zona horaria y SOCIAL_LINKS (redes del footer)
+  content.config.ts     # colección "blog": glob loader + schema Zod
+  content/blog/         # artículos .md / .mdx; el nombre del archivo es el slug
+  lib/
+    pillars.ts          # PILLARS (nombre, descripción, icono, listed), LISTED_PILLARS, pillarUrl()
+    posts.ts            # getPosts(), getPublishedPosts(), postStatus(), relatedPosts(), postUrl(), formatDate()
+    reading-time.ts     # minutos de lectura desde post.body, sin contar bloques de código
+    shiki-code-block.ts # transformer de Shiki: cabecera y botón "Copiar" de los bloques de código
+  scripts/copy-code.ts  # activa los botones "Copiar" (mejora progresiva)
+  layouts/BaseLayout.astro  # <html lang="es">, head, "Saltar al contenido", Header, <main id="contenido">, Footer
+  components/
+    Header.astro        # logo {GG} + menú; aria-current en la sección actual
+    Footer.astro        # GitHub, LinkedIn (solo si tienen URL) y RSS
+    Hero.astro          # portada del home
+    ArticleCard.astro   # variantes card (home), compact ("Sigue leyendo") y row (listado del blog)
+    PillarCard.astro    # card de "De qué escribo"; usa PillarIcon.astro
+    PostList.astro      # listado del blog con filtros por pilar (enlaces, sin JavaScript)
+    SubscribeForm.astro # bloque de NETamente; variantes home y article
+    Avatar.astro        # tamaños hero (256 px), signature (72 px) y meta (40 px)
+    TableOfContents.astro, AuthorBio.astro, PageHeader.astro, PostDate.astro
+    Callout.astro       # recuadro destacado para MDX
+  styles/global.css     # Tailwind, fuentes, tokens, utilidades y estilos del cuerpo del artículo
+  pages/                # index, blog/index, blog/pilar/[pilar], blog/[slug], sobre-mi, proyectos, 404, rss.xml.ts
 ```
 
-`astro.config.mjs` define `site`, las integraciones de MDX y sitemap, Shiki con `github-dark` (tema provisional) y Tailwind a través de `@tailwindcss/vite`.
+`astro.config.mjs` define `site`, las integraciones de MDX y sitemap, Shiki con `github-dark` (tema provisional) y el transformer de bloques de código, y Tailwind a través de `@tailwindcss/vite`.
 
 **Contenido.** El schema de un artículo está en `src/content.config.ts`:
 
@@ -73,7 +88,9 @@ src/
 | `tags` | lista de textos, opcional |
 | `draft` | booleano, **`true` por defecto** |
 
-Un artículo nuevo no se publica hasta poner `draft: false` y una `pubDate`. Escribe la fecha con hora y zona, por ejemplo `pubDate: 2027-01-07T05:00:00-05:00` para un envío de NETamente.
+Un artículo nuevo no se publica hasta poner `draft: false` y una `pubDate`. Una fecha sin hora (`pubDate: 2027-01-07`) se interpreta como las 05:00 en GMT-5, la hora de envío de NETamente, para que el artículo no salga antes del correo. Una fecha con hora y zona (`2027-01-07T05:00:00-05:00`) no cambia. Como el YAML convierte las fechas sin hora en medianoche UTC, una fecha exactamente a las `00:00:00Z` también se trata como fecha sin hora.
+
+Las fechas se muestran en español y en la zona `America/Guayaquil` (`SITE_TIMEZONE`), para que no cambien según dónde se haga el build.
 
 `postStatus()` clasifica cada artículo en uno de tres estados:
 
@@ -89,7 +106,14 @@ Lee siempre los artículos con `getPosts()` o `getPublishedPosts()` de `src/lib/
 
 Como los artículos no publicados no se construyen, tampoco llegan al sitemap. Las URLs de artículo se generan con `postUrl()` y quedan como `/blog/<slug>/`.
 
-Falta agregar al schema el enlace al código, que el correo de NETamente necesita.
+**Cuerpo del artículo.**
+
+- `.article-body`, en `global.css`, da estilo al Markdown renderizado: párrafos, `h2`/`h3`, listas, código en línea y enlaces.
+- Los bloques de código muestran una cabecera con el nombre de archivo, que sale del meta del bloque (` ```csharp title="Archivo.cs" `), o con el lenguaje si no hay `title`. El botón "Copiar" nace oculto y lo activa `scripts/copy-code.ts`.
+- En MDX, `<Callout>` está disponible sin importarlo, porque la página lo pasa en `<Content components={{ Callout }} />`.
+- La tabla de contenidos se arma con los `h2` de `headings` que devuelve `render()`.
+- El tiempo de lectura se calcula con `readingTime(post.body)` (unas 200 palabras por minuto, mínimo 1). En Astro 7 el procesador de Markdown por defecto es Sätteri, no remark, así que no se usa un plugin remark.
+- "Sigue leyendo" muestra hasta 2 artículos del mismo pilar (`relatedPosts()`).
 
 **Rutas.**
 
@@ -97,11 +121,12 @@ Falta agregar al schema el enlace al código, que el correo de NETamente necesit
 | --- | --- |
 | `/` | Artículos recientes, suscripción a NETamente y una línea sobre el autor |
 | `/blog` | Todos los artículos, filtrables por pilar, con suscripción |
+| `/blog/pilar/[pilar]` | Artículos de un pilar; solo los cuatro pilares listados, no `general` |
 | `/blog/[slug]` | Artículo, con firma del autor |
 | `/sobre-mi` | Trayectoria y pilares |
 | `/proyectos` | Productos propios y trabajo con clientes |
 
-El home es el blog, no un portafolio. El menú va fijo arriba. NETamente no tiene página propia: la suscripción se hace desde el formulario de Kit en `/` y `/blog`. Las rutas y los slugs van en español, por ejemplo `/blog/clean-architecture-en-net`.
+El home es el blog, no un portafolio. El menú va fijo arriba. NETamente no tiene página propia: la suscripción se hace desde el formulario del home y del final de cada artículo. Los filtros del blog son enlaces a `/blog/pilar/[pilar]`, con el activo marcado con `aria-current`. `general` no aparece en los filtros ni en las cards de pilares (`listed: false` en `pillars.ts`), y su etiqueta enlaza a `/blog`. Las rutas y los slugs van en español, por ejemplo `/blog/clean-architecture-en-net`.
 
 **Flujo de publicación.** Cada artículo es una edición de NETamente:
 
@@ -142,29 +167,30 @@ Paleta de marca, tomada de la hoja de color de la identidad:
 
 El texto secundario del modo claro es provisional, y las maquetas del sitio solo existen en modo oscuro. Pregunta antes de inventar otros valores del modo claro.
 
-**Implementación.** En `src/styles/global.css`, cada modo define sus variables `--gg-*`: el oscuro en `:root` y `[data-theme='dark']`, el claro en `[data-theme='light']`. Tailwind las expone con `@theme inline`:
+**Implementación.** En `src/styles/global.css`, cada modo define sus variables `--gg-*`: el oscuro en `:root` y `[data-theme='dark']`, el claro en `[data-theme='light']`. Tailwind las expone con `@theme inline`. **En los componentes usa solo estos tokens, nunca colores sueltos**, para que el modo claro funcione. Las transparencias se escriben con la opacidad de Tailwind (`bg-accent/12`) o con `color-mix()` sobre el token.
 
-- Colores: `bg`, `surface`, `fg`, `muted` y `accent`, que se usan como `bg-surface`, `text-fg`, `text-muted`, `text-accent`, etc.
-- Fuentes: `font-display`, `font-sans` y `font-mono`.
+| Utilidad (`bg-`, `text-`, `border-`…) | Uso | Oscuro |
+| --- | --- | --- |
+| `bg`, `surface`, `fg`, `muted`, `accent` | Paleta de marca | ver tabla anterior |
+| `fg-body` | Cuerpo del artículo | `#D5DCE3` |
+| `fg-lead` | Bajada del hero | `#A8B0BC` |
+| `subtle` | Comentario `//` del hero | `#6B7380` |
+| `accent-hover` | Hover de enlaces y botones ámbar | `#FBBF24` |
+| `on-accent` | Texto sobre fondo ámbar | `#0E1116` |
+| `border` | Tarjetas y separadores | `#262C36` |
+| `border-strong` | Header y hero | `#2E3644` |
+| `control` | Bordes de inputs, chips y botones secundarios | `#3A4250` |
+| `hero`, `hero-dots` | Fondo del hero y su cuadrícula de puntos | `#141C28`, `#46536A` |
+| `header` | Header fijo, translúcido (+ `shadow-header`) | `rgb(24 30 39 / 0.92)` |
+| `avatar` | Círculo del avatar sin foto | `#1F2630` |
+| `callout-bg`, `callout-border` | Recuadro destacado; el borde también enmarca la suscripción | `#1A160D`, `#3A2E14` |
+| `code-*` | Bloques de código: `code-bg` `#0B0E13`, cabecera, borde, texto y botón | iguales en ambos modos |
 
-El modo cambia solo al cambiar `data-theme`; no hace falta duplicar clases con `dark:`. La variante `dark:` sigue a `data-theme` y no a `prefers-color-scheme`. `BaseLayout` arranca en oscuro y pasa a claro si `localStorage.theme === 'light'`; el botón para cambiar de modo todavía no existe. Las fuentes se importan por peso desde Fontsource en `global.css`, sin Google Fonts.
+Los valores claros de estos tokens son provisionales (escala stone/amber de Tailwind) y están marcados en el CSS. Los bloques de código se quedan oscuros en ambos modos.
 
-Las maquetas del sitio usan además estos tonos para el modo oscuro:
+Otras utilidades propias de `global.css`: `container-site` (1120 px de ancho útil y 24 px de margen lateral), `eyebrow` (etiqueta del pilar en versalitas ámbar) y `braces`, que pone llaves ámbar alrededor de un texto con `::before`/`::after`. El logo `{GG}` y la etiqueta `{20+ años}` usan `braces` porque Prettier separaba las llaves escritas en el marcado.
 
-| Uso | Valor |
-| --- | --- |
-| Hover de enlaces | `#FBBF24` |
-| Borde de tarjetas | `#262C36` |
-| Borde de inputs, botones secundarios y chips de filtro | `#3A4250` |
-| Borde del header y del hero | `#2E3644` |
-| Header fijo (con blur) | `rgba(24, 30, 39, 0.92)` |
-| Fondo del hero | `#141C28`, con patrón de puntos `#46536A` |
-| Cuerpo del artículo | `#D5DCE3` |
-| Bajada del hero | `#A8B0BC` |
-| Comentario `//` del hero | `#6B7380` |
-| Bloque de código | `#0B0E13`; tipos en `#7DD3FC` y palabras clave en ámbar |
-| Callout | Fondo `#1A160D`, borde `#3A2E14` (también es el borde de la caja de suscripción) |
-| Placeholder de avatar | `#1F2630`, con borde ámbar |
+El modo cambia solo al cambiar `data-theme`; no hace falta duplicar clases con `dark:`. La variante `dark:` sigue a `data-theme` y no a `prefers-color-scheme`. `BaseLayout` arranca en oscuro y pasa a claro si `localStorage.theme === 'light'`; el botón para cambiar de modo todavía no existe. Las fuentes se importan por peso desde Fontsource en `global.css`, sin Google Fonts. El foco visible (`:focus-visible`) es un contorno ámbar en todo el sitio.
 
 La hoja de color también muestra una alternativa en azul (`#38BDF8` / `#0369A1`). No es la marca, que usa el acento ámbar.
 
@@ -177,3 +203,16 @@ La hoja de color también muestra una alternativa en azul (`#38BDF8` / `#0369A1`
 - No añadir un CMS: los artículos viven en Markdown dentro del repositorio. Tampoco propongas de nuevo las opciones descartadas: backend en .NET (ASP.NET Core, PostgreSQL, React), Buttondown, beehiiv o Listmonk.
 - No dar protagonismo a la marca ".NET": ni logos de Microsoft ni ".NET" como elemento principal de la identidad. La marca es Gerardo Garnica y `{GG}`.
 - No poner NETamente en el menú ni crearle una página propia.
+
+## Pendientes
+
+- **Tema propio de Shiki:** palabras clave en ámbar y tipos en celeste (`#7DD3FC`), como en la maqueta del artículo. Hoy se usa `github-dark`.
+- **Tabla de contenidos:** resaltar la sección activa al hacer scroll.
+- **Suscripción:** conectar `SubscribeForm` con Kit; tiene un `TODO` y hoy no envía nada.
+- **Redes:** completar las URLs de GitHub y LinkedIn en `SOCIAL_LINKS` (`consts.ts`); mientras estén vacías, el footer no las muestra.
+- **Textos provisionales** de `/sobre-mi` y `/proyectos`, marcados con `TODO`.
+- **Foto:** agregar `src/assets/gerardo.jpg`; `Avatar` la usa sola con `<Image>`.
+- **Favicon:** siguen los de la plantilla de Astro.
+- **Selector de modo claro/oscuro.**
+- **Enlace al código:** agregarlo al schema, porque el correo de NETamente lo necesita.
+- **Build programado** después de la hora de cada envío (ver "Flujo de publicación").

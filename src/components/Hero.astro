@@ -1,0 +1,88 @@
+---
+import Avatar from './Avatar.astro';
+import { SITE_NAME } from '../consts';
+---
+
+<section
+  class="relative overflow-hidden border-b border-border-strong bg-hero"
+  aria-labelledby="hero-titulo"
+>
+  <div class="hero-dots absolute inset-0" aria-hidden="true"></div>
+  <div
+    class="hero-glow absolute -top-[140px] -right-20 size-[680px] rounded-full"
+    aria-hidden="true"
+  ></div>
+
+  <div class="container-site relative flex flex-col-reverse items-center gap-14 py-16 sm:py-24 lg:flex-row lg:justify-between">
+    <div class="flex min-w-0 flex-1 flex-col gap-[22px]">
+      <p class="font-mono text-[15px] text-accent">
+        <span class="text-subtle" aria-hidden="true">
+          //{' '}
+        </span>
+        Hola, soy {SITE_NAME}
+      </p>
+      <h1
+        id="hero-titulo"
+        class="text-[40px] leading-[1.05] tracking-[-0.02em] sm:text-6xl"
+      >
+        .NET moderno, explicado <span class="text-accent">en español</span>
+      </h1>
+      <p class="max-w-[600px] text-lg leading-relaxed text-fg-lead sm:text-[19px]">
+        Llevo más de 20 años construyendo software. Aquí escribo sobre
+        arquitectura, .NET, EF Core e inteligencia artificial, con ejemplos que
+        salen de proyectos reales.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1.5">
+        <a
+          href="/blog/"
+          class="rounded-[10px] bg-accent px-[22px] py-3.5 text-[15px] font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent"
+        >
+          Leer el blog
+        </a>
+        <a
+          href="#suscribirse"
+          class="rounded-[10px] border border-control bg-bg/60 px-[22px] py-[13px] text-[15px] font-semibold text-fg no-underline hover:border-accent hover:text-fg"
+        >
+          Suscribirme a NETamente
+        </a>
+      </div>
+    </div>
+
+    <div class="relative size-[300px] flex-none">
+      <div
+        class="absolute inset-0 rounded-full border-2 border-dashed border-accent/90"
+        aria-hidden="true"
+      ></div>
+      <Avatar size="hero" class="absolute top-[22px] left-[22px]" />
+      <span class="absolute bottom-[18px] -left-3 rounded-full border border-accent bg-bg px-3.5 py-2 font-mono text-[13px] whitespace-nowrap text-fg">
+        <span class="braces">20+ años</span> en software
+      </span>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Cuadrícula de puntos que se desvanece hacia los bordes. */
+  .hero-dots {
+    background-image: radial-gradient(
+      circle,
+      var(--color-hero-dots) 1.6px,
+      transparent 1.8px
+    );
+    background-size: 24px 24px;
+    mask-image: radial-gradient(
+      ellipse 85% 100% at 70% 45%,
+      #000 40%,
+      transparent 92%
+    );
+  }
+
+  /* Brillo ámbar detrás de la foto. */
+  .hero-glow {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-accent) 34%, transparent),
+      transparent
+    );
+  }
+</style>

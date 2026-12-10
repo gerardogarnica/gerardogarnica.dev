@@ -1,14 +1,50 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AuthorBio from '../components/AuthorBio.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PillarCard from '../components/PillarCard.astro';
 import { SITE_NAME } from '../consts';
+import { LISTED_PILLARS } from '../lib/pillars';
 ---
 
 <BaseLayout
   title="Sobre mí"
   description={`Trayectoria de ${SITE_NAME} y pilares de contenido.`}
 >
-  <main>
-    <h1>Sobre mí</h1>
-    <p>Trayectoria y pilares de contenido.</p>
-  </main>
+  <div class="container-site flex flex-col gap-12 pt-14 pb-20">
+    <PageHeader
+      title="Sobre mí"
+      lead="Más de 20 años construyendo software, ahora explicando .NET en español."
+    />
+
+    {/* TODO: texto provisional; reemplazar con la trayectoria real. */}
+    <div class="article-body max-w-[720px]">
+      <p>
+        Soy desarrollador de software y llevo más de dos décadas diseñando y
+        construyendo sistemas en .NET. Este espacio reúne lo que aprendo en
+        proyectos reales, explicado sin relleno y en español.
+      </p>
+      <p>
+        Aquí irá la trayectoria completa: dónde he trabajado, qué tipo de
+        proyectos construyo y por qué escribo este blog.
+      </p>
+    </div>
+
+    <div class="max-w-[720px]">
+      <AuthorBio />
+    </div>
+
+    <section class="flex flex-col gap-7" aria-labelledby="pilares">
+      <h2 id="pilares" class="text-[28px] sm:text-[32px]">
+        De qué escribo
+      </h2>
+      <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
+        {LISTED_PILLARS.map((pillar) => (
+          <li class="flex [&>a]:flex-1">
+            <PillarCard pillar={pillar} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
 </BaseLayout>

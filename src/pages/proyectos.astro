@@ -1,13 +1,29 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
 ---
 
 <BaseLayout
   title="Proyectos"
   description="Productos propios y trabajo con clientes."
 >
-  <main>
-    <h1>Proyectos</h1>
-    <p>Productos propios y trabajo con clientes.</p>
-  </main>
+  <div class="container-site flex flex-col gap-12 pt-14 pb-20">
+    <PageHeader
+      title="Proyectos"
+      lead="Productos propios y trabajo con clientes."
+    />
+
+    {/* TODO: texto provisional; reemplazar con los proyectos reales. */}
+    <div class="article-body max-w-[720px]">
+      <p>
+        Aquí irán los productos que construyo y una selección del trabajo con
+        clientes: qué problema resolvía cada proyecto, cómo lo abordé y qué
+        tecnologías usé.
+      </p>
+      <p>
+        Mientras tanto, puedes leer el <a href="/blog/">blog</a>, donde explico
+        muchas de las decisiones técnicas que tomo en esos proyectos.
+      </p>
+    </div>
+  </div>
 </BaseLayout>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  title: string;
+  lead?: string;
+}
+
+const { title, lead } = Astro.props;
+---
+
+<div class="flex flex-col gap-3">
+  <h1 class="text-[40px] leading-[1.1] sm:text-5xl">{title}</h1>
+  {lead && (
+    <p class="max-w-[640px] text-lg leading-relaxed text-muted">{lead}</p>
+  )}
+</div>
