@@ -27,7 +27,7 @@ Se necesitan Node 26 (LTS, ver `.nvmrc`; Astro 7 exige ≥ 22.23.4) y pnpm 11.
 ```sh
 pnpm install
 pnpm dev           # servidor local en http://localhost:4321 (muestra los borradores)
-pnpm build         # sitio estático en dist/ (sin borradores)
+pnpm build         # sitio estático en dist/ (solo artículos publicados)
 pnpm preview       # sirve dist/ localmente
 pnpm check         # astro check: tipos de .astro y TypeScript; debe quedar en 0 errores, 0 avisos y 0 hints
 pnpm format        # Prettier con los plugins de Astro y Tailwind
@@ -52,7 +52,8 @@ src/
   consts.ts            # nombre, title y description del sitio; PILLARS (id → nombre visible)
   content.config.ts    # colección "blog": glob loader + schema Zod
   content/blog/        # artículos .md / .mdx; el nombre del archivo es el slug
-  lib/posts.ts         # getPosts(), postUrl(), formatDate()
+  lib/posts.ts         # getPosts(), getPublishedPosts(), postStatus(), postUrl(), formatDate()
+  components/PostDate.astro # <time> con la fecha, o "sin fecha"
   layouts/BaseLayout.astro  # <html lang="es">, title/description, canonical, RSS, data-theme
   styles/global.css    # Tailwind, fuentes, tokens de color y tema
   pages/               # index, blog/index, blog/[slug], sobre-mi, proyectos, 404, rss.xml.ts
@@ -65,16 +66,28 @@ src/
 | Campo | Tipo |
 | --- | --- |
 | `title`, `description` | texto |
-| `pubDate` | fecha |
+| `pubDate` | fecha; opcional si `draft` es `true` y obligatoria si es `false` (lo valida un `refine`) |
 | `updatedDate` | fecha, opcional |
 | `pillar` | `arquitectura`, `dotnet`, `datos`, `ia` o `general` |
 | `series` | texto, opcional |
 | `tags` | lista de textos, opcional |
 | `draft` | booleano, **`true` por defecto** |
 
-Un artículo nuevo no se publica hasta poner `draft: false` explícitamente.
+Un artículo nuevo no se publica hasta poner `draft: false` y una `pubDate`. Escribe la fecha con hora y zona, por ejemplo `pubDate: 2027-01-07T05:00:00-05:00` para un envío de NETamente.
 
-Lee siempre los artículos con `getPosts()` de `src/lib/posts.ts`, nunca con `getCollection` directamente. Esa función incluye los borradores en desarrollo y los excluye en producción; el RSS la llama con `includeDrafts: false`, para que no entren nunca. Como los borradores no se construyen, tampoco llegan al sitemap. Las URLs de artículo se generan con `postUrl()` y quedan como `/blog/<slug>/`.
+`postStatus()` clasifica cada artículo en uno de tres estados:
+
+- **borrador:** `draft: true`, o sin `pubDate`.
+- **programado:** `pubDate` posterior al momento actual.
+- **publicado:** el resto.
+
+Lee siempre los artículos con `getPosts()` o `getPublishedPosts()` de `src/lib/posts.ts`, nunca con `getCollection` directamente.
+
+- `getPosts()` devuelve todo en desarrollo; en producción, solo los publicados al momento del build.
+- `getPublishedPosts()` devuelve solo los publicados en cualquier entorno. Lo usa el RSS, para que nunca entren borradores ni programados.
+- Ambas ordenan por `pubDate` descendente, con los artículos sin fecha al inicio.
+
+Como los artículos no publicados no se construyen, tampoco llegan al sitemap. Las URLs de artículo se generan con `postUrl()` y quedan como `/blog/<slug>/`.
 
 Falta agregar al schema el enlace al código, que el correo de NETamente necesita.
 
@@ -96,7 +109,7 @@ El home es el blog, no un portafolio. El menú va fijo arriba. NETamente no tien
 2. CI construye y despliega el sitio en Dokploy y crea el **borrador** de la edición con la API de Kit, con el contenido completo del artículo y los enlaces al artículo y al código. Se usa la API porque las campañas RSS de Kit son de pago.
 3. El autor añade a mano un párrafo personal al inicio y programa el envío.
 
-El envío es quincenal, los jueves a las 05:00 (GMT-5), y el artículo debe quedar publicado en el sitio a esa misma hora. Falta decidir cómo hacerlo en un sitio estático, por ejemplo con un build programado o con artículos de fecha futura que se ocultan hasta su hora. La API key de Kit se guarda como secreto de CI o de Dokploy, nunca en el repositorio.
+El envío es quincenal, los jueves a las 05:00 (GMT-5), y el artículo debe quedar publicado en el sitio a esa misma hora. Un artículo programado se integra a `main` con antelación y el build lo omite hasta su `pubDate`. Por eso hace falta un build y un despliegue después de esa hora, por ejemplo programados en CI o en Dokploy; todavía no está configurado. La API key de Kit se guarda como secreto de CI o de Dokploy, nunca en el repositorio.
 
 ## Convenciones de los artículos
 

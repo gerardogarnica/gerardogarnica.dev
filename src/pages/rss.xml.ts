@@ -1,11 +1,11 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { getPosts, postUrl } from '../lib/posts';
+import { getPublishedPosts, postUrl } from '../lib/posts';
 
 export async function GET(context: APIContext) {
-  // Los borradores nunca entran al RSS, ni siquiera en desarrollo.
-  const posts = await getPosts({ includeDrafts: false });
+  // Solo artículos publicados, en cualquier entorno: nunca borradores ni programados.
+  const posts = await getPublishedPosts();
 
   return rss({
     title: SITE_TITLE,

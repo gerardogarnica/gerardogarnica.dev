@@ -1,7 +1,6 @@
 ---
 title: 'Artículo de prueba'
 description: 'Artículo en borrador para validar la colección, el resaltado de código y las rutas del blog.'
-pubDate: 2026-12-10
 pillar: arquitectura
 tags: ['prueba']
 draft: true

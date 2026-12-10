@@ -1,0 +1,15 @@
+---
+import { formatDate } from '../lib/posts';
+
+interface Props {
+  date?: Date;
+}
+
+const { date } = Astro.props;
+---
+
+{date ? (
+  <time datetime={date.toISOString()}>{formatDate(date)}</time>
+) : (
+  'sin fecha'
+)}

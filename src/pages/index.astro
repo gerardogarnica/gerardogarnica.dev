@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PostDate from '../components/PostDate.astro';
 import { SITE_NAME, SITE_TAGLINE } from '../consts';
-import { formatDate, getPosts, postUrl } from '../lib/posts';
+import { getPosts, postStatus, postUrl } from '../lib/posts';
 
 const posts = (await getPosts()).slice(0, 5);
 ---
@@ -16,15 +17,16 @@ const posts = (await getPosts()).slice(0, 5);
       <p>Todavía no hay artículos publicados.</p>
     ) : (
       <ul>
-        {posts.map((post) => (
-          <li>
-            <a href={postUrl(post)}>{post.data.title}</a> ·{' '}
-            <time datetime={post.data.pubDate.toISOString()}>
-              {formatDate(post.data.pubDate)}
-            </time>
-            {post.data.draft && ' · borrador'}
-          </li>
-        ))}
+        {posts.map((post) => {
+          const status = postStatus(post);
+          return (
+            <li>
+              <a href={postUrl(post)}>{post.data.title}</a> ·{' '}
+              <PostDate date={post.data.pubDate} />
+              {status !== 'publicado' && ` · ${status}`}
+            </li>
+          );
+        })}
       </ul>
     )}
 

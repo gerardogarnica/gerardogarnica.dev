@@ -2,8 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostDate from '../../components/PostDate.astro';
 import { PILLARS, SITE_NAME } from '../../consts';
-import { formatDate, getPosts, type Post } from '../../lib/posts';
+import { formatDate, getPosts, postStatus, type Post } from '../../lib/posts';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -16,25 +17,25 @@ interface Props {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const { title, description, pubDate, updatedDate, pillar, draft } = post.data;
+const { title, description, pubDate, updatedDate, pillar } = post.data;
+const status = postStatus(post);
 ---
 
 <BaseLayout title={title} description={description}>
   <main>
     <article>
       <header>
-        {draft && <p>Borrador: no se publica en producción.</p>}
+        {status === 'borrador' && <p>Borrador: no se publica en producción.</p>}
+        {status === 'programado' && pubDate && (
+          <p>Programado: se publica el {formatDate(pubDate)}.</p>
+        )}
         <p>{PILLARS[pillar]}</p>
         <h1>{title}</h1>
         <p>
-          Por {SITE_NAME} ·
-          <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          Por {SITE_NAME} · <PostDate date={pubDate} />
           {updatedDate && (
             <>
-              · actualizado el{' '}
-              <time datetime={updatedDate.toISOString()}>
-                {formatDate(updatedDate)}
-              </time>
+              · actualizado el <PostDate date={updatedDate} />
             </>
           )}
         </p>
