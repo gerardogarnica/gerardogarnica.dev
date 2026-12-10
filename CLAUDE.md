@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Sitio personal y blog de Gerardo Garnica en gerardogarnica.dev: ".NET moderno, explicado en español". El blog va acompañado del newsletter **NETamente**.
 
-Todavía no hay código: el repositorio solo contiene `docs/`. El siguiente paso es crear el proyecto Astro en la raíz.
+El esqueleto del sitio en Astro ya existe: rutas mínimas sin diseño, la colección del blog, los tokens de diseño y las fuentes. Faltan los componentes visuales (menú, hero, tarjetas), el despliegue con Dokploy y la integración con Kit.
 
 - `docs/Decisión de Marca.md` es la fuente de verdad de marca, estructura, stack y tono. Consúltalo antes de decidir algo de producto o diseño.
 - `docs/Identidad Visual - Sitio.html` contiene las maquetas del home, el artículo y el blog; `docs/Identidad Visual - Identidad.html`, los conceptos de logo y la hoja de color y tipografía. Son exportaciones empaquetadas: un grep directo no encuentra su contenido. Cada página está en el JSON de `<script type="__bundler/manifest">` como gzip en base64 (campo `data`), y `__bundler/page_order` da el orden. Para revisarlas, decodifícalas a un directorio temporal (por ejemplo con `zlib.gunzipSync` en Node; no hay Python instalado) y busca ahí. Las maquetas usan estilos inline, sin variables CSS.
@@ -22,21 +22,61 @@ Todavía no hay código: el repositorio solo contiene `docs/`. El siguiente paso
 
 ## Comandos
 
-Una vez creado el proyecto Astro (scripts estándar de `npm create astro`):
+Se necesitan Node 26 (LTS, ver `.nvmrc`; Astro 7 exige ≥ 22.23.4) y pnpm 11.
 
 ```sh
-npm install
-npm run dev        # servidor local
-npm run build      # genera el sitio estático en dist/
-npm run preview    # sirve el build localmente
-npx astro check    # verificación de tipos de .astro y TypeScript
+pnpm install
+pnpm dev           # servidor local en http://localhost:4321 (muestra los borradores)
+pnpm build         # sitio estático en dist/ (sin borradores)
+pnpm preview       # sirve dist/ localmente
+pnpm check         # astro check: tipos de .astro y TypeScript; debe quedar en 0 errores, 0 avisos y 0 hints
+pnpm format        # Prettier con los plugins de Astro y Tailwind
 ```
 
-Aún no hay tests ni linter definidos.
+Para dejar el servidor corriendo en segundo plano, usa `pnpm astro dev --background` y luego `pnpm astro dev status | logs | stop`.
+
+Aún no hay tests ni linter. La verificación de un cambio consiste en correr `pnpm check` y `pnpm build` sin errores ni avisos.
+
+Notas de versiones:
+
+- TypeScript está fijado en `~6.0`, porque `@astrojs/check` todavía no admite TypeScript 7. No lo actualices a la 7.
+- pnpm 11 rechaza los paquetes publicados hace muy poco. `pnpm-workspace.yaml` (`minimumReleaseAgeExclude`) lista las excepciones que agregó la instalación inicial.
+- `.prettierignore` excluye `docs/` y `CLAUDE.md`: `pnpm format` no los reformatea.
 
 ## Arquitectura
 
-**Contenido.** Cada artículo es un archivo Markdown en una colección de contenido de Astro. El frontmatter debe incluir al menos el título, la fecha de publicación, la categoría y el enlace al código, porque el blog filtra por categoría y el correo enlaza al artículo y al código.
+**Estructura.**
+
+```
+src/
+  consts.ts            # nombre, title y description del sitio; PILLARS (id → nombre visible)
+  content.config.ts    # colección "blog": glob loader + schema Zod
+  content/blog/        # artículos .md / .mdx; el nombre del archivo es el slug
+  lib/posts.ts         # getPosts(), postUrl(), formatDate()
+  layouts/BaseLayout.astro  # <html lang="es">, title/description, canonical, RSS, data-theme
+  styles/global.css    # Tailwind, fuentes, tokens de color y tema
+  pages/               # index, blog/index, blog/[slug], sobre-mi, proyectos, 404, rss.xml.ts
+```
+
+`astro.config.mjs` define `site`, las integraciones de MDX y sitemap, Shiki con `github-dark` (tema provisional) y Tailwind a través de `@tailwindcss/vite`.
+
+**Contenido.** El schema de un artículo está en `src/content.config.ts`:
+
+| Campo | Tipo |
+| --- | --- |
+| `title`, `description` | texto |
+| `pubDate` | fecha |
+| `updatedDate` | fecha, opcional |
+| `pillar` | `arquitectura`, `dotnet`, `datos`, `ia` o `general` |
+| `series` | texto, opcional |
+| `tags` | lista de textos, opcional |
+| `draft` | booleano, **`true` por defecto** |
+
+Un artículo nuevo no se publica hasta poner `draft: false` explícitamente.
+
+Lee siempre los artículos con `getPosts()` de `src/lib/posts.ts`, nunca con `getCollection` directamente. Esa función incluye los borradores en desarrollo y los excluye en producción; el RSS la llama con `includeDrafts: false`, para que no entren nunca. Como los borradores no se construyen, tampoco llegan al sitemap. Las URLs de artículo se generan con `postUrl()` y quedan como `/blog/<slug>/`.
+
+Falta agregar al schema el enlace al código, que el correo de NETamente necesita.
 
 **Rutas.**
 
@@ -61,14 +101,15 @@ El envío es quincenal, los jueves a las 05:00 (GMT-5), y el artículo debe qued
 ## Convenciones de los artículos
 
 - Español neutro, tuteando al lector, directo, práctico y sin relleno. Lo mismo aplica a los textos del sitio.
-- Los cuatro pilares son las categorías del blog, y cada artículo pertenece a una:
+- Los pilares son las categorías del blog, y cada artículo pertenece a uno (campo `pillar`):
 
-  | Categoría | Qué incluye |
-  | --- | --- |
-  | Arquitectura de software | Clean Architecture, Vertical Slice, monolito modular, patrones |
-  | .NET y C# | ASP.NET Core, APIs, C# y el runtime |
-  | EF Core y datos | Consultas, rendimiento, migraciones, Dapper |
-  | IA en .NET | Microsoft.Extensions.AI, Semantic Kernel, servidores MCP en C# |
+  | `pillar` | Categoría | Qué incluye |
+  | --- | --- | --- |
+  | `arquitectura` | Arquitectura de software | Clean Architecture, Vertical Slice, monolito modular, patrones |
+  | `dotnet` | .NET y C# | ASP.NET Core, APIs, C# y el runtime |
+  | `datos` | EF Core y datos | Consultas, rendimiento, migraciones, Dapper |
+  | `ia` | IA en .NET | Microsoft.Extensions.AI, Semantic Kernel, servidores MCP en C# |
+  | `general` | General | Lo que no encaja en los cuatro pilares de contenido |
 
 - *Construyendo en público*, testing, DevOps y despliegue, y novedades de .NET son series o etiquetas, no categorías.
 
@@ -82,11 +123,18 @@ Paleta de marca, tomada de la hoja de color de la identidad:
 | --- | --- | --- |
 | Acento ámbar | `#F59E0B` | `#B45309` |
 | Fondo | `#0E1116` | `#FAFAF9` |
-| Superficie | `#161B22` | sin definir |
+| Superficie | `#161B22` | `#FEFEFE` |
 | Texto | `#E6EDF3` | `#111827` |
-| Texto secundario | `#9BA3AF` | sin definir |
+| Texto secundario | `#9BA3AF` | `#4B5563` (provisional) |
 
-La superficie y el texto secundario del modo claro no están definidos en ningún documento, y las maquetas del sitio solo existen en modo oscuro. Pregunta antes de inventar esos valores.
+El texto secundario del modo claro es provisional, y las maquetas del sitio solo existen en modo oscuro. Pregunta antes de inventar otros valores del modo claro.
+
+**Implementación.** En `src/styles/global.css`, cada modo define sus variables `--gg-*`: el oscuro en `:root` y `[data-theme='dark']`, el claro en `[data-theme='light']`. Tailwind las expone con `@theme inline`:
+
+- Colores: `bg`, `surface`, `fg`, `muted` y `accent`, que se usan como `bg-surface`, `text-fg`, `text-muted`, `text-accent`, etc.
+- Fuentes: `font-display`, `font-sans` y `font-mono`.
+
+El modo cambia solo al cambiar `data-theme`; no hace falta duplicar clases con `dark:`. La variante `dark:` sigue a `data-theme` y no a `prefers-color-scheme`. `BaseLayout` arranca en oscuro y pasa a claro si `localStorage.theme === 'light'`; el botón para cambiar de modo todavía no existe. Las fuentes se importan por peso desde Fontsource en `global.css`, sin Google Fonts.
 
 Las maquetas del sitio usan además estos tonos para el modo oscuro:
 

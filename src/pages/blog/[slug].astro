@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PILLARS, SITE_NAME } from '../../consts';
+import { formatDate, getPosts, type Post } from '../../lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, pillar, draft } = post.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <main>
+    <article>
+      <header>
+        {draft && <p>Borrador: no se publica en producción.</p>}
+        <p>{PILLARS[pillar]}</p>
+        <h1>{title}</h1>
+        <p>
+          Por {SITE_NAME} ·
+          <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          {updatedDate && (
+            <>
+              · actualizado el{' '}
+              <time datetime={updatedDate.toISOString()}>
+                {formatDate(updatedDate)}
+              </time>
+            </>
+          )}
+        </p>
+      </header>
+      <Content />
+    </article>
+  </main>
+</BaseLayout>

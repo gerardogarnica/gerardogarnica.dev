@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_NAME, SITE_TAGLINE } from '../consts';
+import { formatDate, getPosts, postUrl } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 5);
+---
+
+<BaseLayout>
+  <main>
+    <h1>{SITE_NAME}</h1>
+    <p>{SITE_TAGLINE}</p>
+
+    <h2>Artículos recientes</h2>
+    {posts.length === 0 ? (
+      <p>Todavía no hay artículos publicados.</p>
+    ) : (
+      <ul>
+        {posts.map((post) => (
+          <li>
+            <a href={postUrl(post)}>{post.data.title}</a> ·{' '}
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            {post.data.draft && ' · borrador'}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <p>
+      <a href="/blog/">Ver todos los artículos</a>
+    </p>
+  </main>
+</BaseLayout>
