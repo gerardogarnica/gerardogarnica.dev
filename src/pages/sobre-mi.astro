@@ -39,8 +39,12 @@ import { LISTED_PILLARS } from '../lib/pillars';
         De qué escribo
       </h2>
       <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
-        {LISTED_PILLARS.map((pillar) => (
-          <li class="flex [&>a]:flex-1">
+        {LISTED_PILLARS.map((pillar, index) => (
+          <li
+            class="flex [&>a]:flex-1"
+            data-reveal
+            style={`--reveal-index: ${index}`}
+          >
             <PillarCard pillar={pillar} />
           </li>
         ))}

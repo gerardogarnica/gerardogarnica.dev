@@ -227,6 +227,60 @@
     text-underline-offset: 3px;
   }
 
+  /*
+   * Animación ligada al scroll para los elementos con [data-reveal]: aparecen al
+   * entrar en pantalla y se desvanecen al salir, en ambos sentidos del scroll.
+   * Solo CSS (scroll-driven animations). Es decorativa: sin soporte, o con
+   * reducir movimiento, los elementos se ven sin animación.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes reveal-in {
+        from {
+          opacity: 0;
+          translate: 0 64px;
+          scale: 0.94;
+        }
+      }
+
+      @keyframes reveal-out {
+        to {
+          opacity: 0;
+          translate: 0 -32px;
+          scale: 0.97;
+        }
+      }
+
+      [data-reveal] {
+        /* Escalón de la cascada; solo en pantallas anchas, donde las cards van en fila. */
+        --reveal-step: 0;
+
+        /*
+         * Propiedades sueltas en vez del shorthand animation: al minificar,
+         * Lightning CSS cambia su duración auto por 0s.
+         */
+        animation-name: reveal-in, reveal-out;
+        animation-duration: auto;
+        animation-timing-function: ease-out, ease-in;
+        animation-fill-mode: backwards, forwards;
+        animation-timeline: view();
+        /*
+         * La entrada dura hasta que la card llega a un 40 % de su recorrido por
+         * la pantalla (unos 400-500 px de scroll), para que se note; si fuera
+         * más corta, se confundiría con el propio desplazamiento.
+         */
+        animation-range:
+          entry calc(var(--reveal-step) * 10%) cover
+            calc(40% + var(--reveal-step) * 5%),
+          exit 20% exit 100%;
+
+        @media (width >= 72rem) {
+          --reveal-step: var(--reveal-index, 0);
+        }
+      }
+    }
+  }
+
   /* Bloque de código: lo genera el transformer de src/lib/shiki-code-block.ts. */
   .code-block {
     overflow: hidden;
