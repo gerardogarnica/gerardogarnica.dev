@@ -1,0 +1,71 @@
+---
+// Campo de correo y botón de NETamente. Lo usan el hero del home y el bloque
+// de suscripción del final de cada artículo (SubscribeForm).
+interface Props {
+  /** Id único del input (hay un formulario por página). */
+  inputId: string;
+  label: string;
+  /** Texto bajo el campo; se asocia al input con aria-describedby. */
+  hint?: string;
+  /** Id del formulario, para enlazarlo con un ancla (#suscribirse). */
+  id?: string;
+  /** Texto del botón. */
+  buttonLabel?: string;
+  /**
+   * rounded: el estilo del sitio (bloque del final del artículo).
+   * shelf: esquinas rectas y título condensado, el mundo de la estantería del home.
+   */
+  variant?: 'rounded' | 'shelf';
+  class?: string;
+}
+
+const {
+  inputId,
+  label,
+  hint,
+  id,
+  buttonLabel = 'Suscribirme',
+  variant = 'rounded',
+  class: className,
+} = Astro.props;
+const shelf = variant === 'shelf';
+const hintId = `${inputId}-ayuda`;
+---
+
+{/* TODO: conectar con Kit. Mientras tanto el formulario no envía nada: el input no tiene `name` y el botón no es de tipo submit. */}
+<form id={id} class:list={['flex min-w-0 flex-col gap-2', className]}>
+  <label for={inputId} class="text-sm font-medium text-fg">
+    {label}
+  </label>
+  <div class="flex flex-wrap gap-2.5">
+    <input
+      id={inputId}
+      type="email"
+      autocomplete="email"
+      placeholder="nombre@ejemplo.com"
+      aria-describedby={hint ? hintId : undefined}
+      class:list={[
+        'h-12 min-w-0 px-4 text-[15px] text-fg placeholder:text-muted',
+        shelf
+          ? 'flex-[1_1_180px] border-2 border-fg/85 bg-transparent text-base focus-visible:rounded-none'
+          : 'flex-[1_1_220px] rounded-[10px] border border-control bg-bg',
+      ]}
+    />
+    <button
+      type="button"
+      class:list={[
+        'h-12 cursor-pointer bg-accent px-[22px] text-on-accent hover:bg-accent-hover max-sm:w-full',
+        shelf
+          ? 'font-shelf text-base font-extrabold font-stretch-[85%] focus-visible:rounded-none'
+          : 'rounded-[10px] text-[15px] font-semibold',
+      ]}
+    >
+      {buttonLabel}
+    </button>
+  </div>
+  {hint && (
+    <p id={hintId} class="text-sm leading-relaxed text-muted">
+      {hint}
+    </p>
+  )}
+</form>

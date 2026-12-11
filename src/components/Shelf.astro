@@ -1,0 +1,354 @@
+---
+// Estantería del home: cada artículo es un tomo numerado de NETamente, y los
+// próximos jueves son lomos vacíos. El grosor del lomo es el tiempo de lectura.
+// En pantallas anchas los tomos van de pie; en las estrechas, apilados.
+import { FIRST_SEND_DATE, SITE_TIMEZONE } from '../consts';
+import { PILLARS, pillarName } from '../lib/pillars';
+import { postUrl, type Post } from '../lib/posts';
+import { readingTime } from '../lib/reading-time';
+
+interface Props {
+  /** Artículos más recientes primero, como los devuelve getPosts(). */
+  posts: Post[];
+  class?: string;
+}
+
+const { posts, class: className } = Astro.props;
+
+const MAX_TOMOS = 3;
+const MAX_LOMOS = 4;
+const QUINCENA = 14 * 24 * 60 * 60 * 1000;
+/** Alto de cada lomo (en % del estante) y desplazamiento en la pila, para que no se vean idénticos. */
+const ALTOS = [94, 87, 98, 90, 96];
+const DESVIOS = [0, 14, -6, 9, -3];
+
+// El número de tomo sigue el orden de publicación: el más antiguo es el 01.
+const numbered = [...posts].reverse().map((post, index) => ({
+  post,
+  number: index + 1,
+}));
+const tomos = numbered.slice(-MAX_TOMOS).map(({ post, number }) => {
+  const minutes = readingTime(post.body);
+  return {
+    href: postUrl(post),
+    title: post.data.title,
+    pillar: PILLARS[post.data.pillar].short,
+    pillarFull: pillarName(post.data.pillar),
+    minutes,
+    number,
+    // Grosor en px: crece con los minutos de lectura, dentro de un rango legible.
+    grosor: Math.min(132, Math.max(88, 46 + minutes * 5)),
+  };
+});
+
+// Próximos envíos: cada dos jueves desde el último artículo con fecha.
+const latest = posts.find((post) => post.data.pubDate)?.data.pubDate;
+const ghostCount =
+  tomos.length === 0 ? 3 : Math.max(1, Math.min(2, MAX_LOMOS - tomos.length));
+const now = Date.now();
+// Sin artículos con fecha, el primer envío (05:00 GMT-5) es el primer tomo vacío.
+let next =
+  latest !== undefined
+    ? latest.valueOf() + QUINCENA
+    : FIRST_SEND_DATE
+      ? new Date(`${FIRST_SEND_DATE}T05:00:00-05:00`).valueOf()
+      : undefined;
+if (next !== undefined) {
+  while (next <= now) next += QUINCENA;
+}
+
+const dayFormatter = new Intl.DateTimeFormat('es', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: SITE_TIMEZONE,
+});
+
+const ghosts = Array.from({ length: ghostCount }, (_, index) => ({
+  number: numbered.length + index + 1,
+  label:
+    next === undefined
+      ? 'Próximo tomo'
+      : `Jueves ${dayFormatter.format(new Date(next + index * QUINCENA))}`,
+}));
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class:list={['estante', className]}>
+  <ul class="estante-lomos">
+    {tomos.map((tomo, index) => (
+      <li
+        class="tomo"
+        style={`--grosor: ${tomo.grosor}; --alto: ${ALTOS[index]}%; --desvio: ${DESVIOS[index]}px; --i: ${index}`}
+      >
+        <a href={tomo.href} class="tomo-lomo" title={tomo.title}>
+          <span class="tomo-num">
+            <span class="sr-only">Tomo </span>
+            {pad(tomo.number)}
+          </span>
+          <span class="tomo-titulo">
+            <span class="sr-only">: </span>
+            {tomo.title}
+          </span>
+          <span class="tomo-pie">
+            <span class="sr-only">. </span>
+            <abbr title={tomo.pillarFull} class="no-underline">
+              {tomo.pillar}
+            </abbr>
+            <span class="sr-only">,</span> {tomo.minutes} min
+            <span class="sr-only"> de lectura</span>
+          </span>
+        </a>
+      </li>
+    ))}
+    {ghosts.map((ghost, index) => (
+      <li
+        class="tomo tomo-vacio"
+        style={`--grosor: ${tomos.length === 0 ? 132 : 88}; --alto: ${ALTOS[(tomos.length + index) % ALTOS.length]}%; --desvio: ${DESVIOS[(tomos.length + index) % DESVIOS.length]}px; --i: ${tomos.length + index}`}
+      >
+        <span class="tomo-num">
+          <span class="sr-only">Tomo </span>
+          {pad(ghost.number)}
+        </span>
+        <span class="tomo-titulo">{ghost.label}</span>
+      </li>
+    ))}
+  </ul>
+  {tomos.length > 0 && (
+    <p class="estante-nota">El grosor de cada lomo es su tiempo de lectura.</p>
+  )}
+</div>
+
+<style>
+  .estante {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* El estante (la franja gruesa) mide lo mismo que la fila de lomos. */
+  .estante-lomos {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 16px solid var(--color-shelf);
+    box-shadow: 0 26px 30px -22px var(--gg-depth);
+  }
+
+  .tomo {
+    width: calc(100% - 2rem);
+    translate: var(--desvio) 0;
+  }
+
+  .tomo-lomo,
+  .tomo-vacio {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: max(3.75rem, calc(var(--grosor) * 0.6px));
+    padding: 10px 16px;
+  }
+
+  .tomo-lomo {
+    overflow: hidden;
+    background-color: var(--color-accent);
+    box-shadow:
+      inset 0 -5px 0 color-mix(in srgb, var(--color-on-accent) 12%, transparent),
+      0 4px 10px var(--gg-depth);
+    color: var(--color-on-accent);
+    text-decoration: none;
+    transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .tomo-lomo:hover {
+    color: var(--color-on-accent);
+    translate: 12px 0;
+  }
+
+  .tomo-lomo:focus-visible {
+    border-radius: 0;
+    outline-color: var(--color-fg);
+    translate: 12px 0;
+  }
+
+  /* En la pila basta un lomo vacío: los tomos reales quedan a la vista. */
+  .tomo-vacio:not(:nth-child(1 of .tomo-vacio)) {
+    display: none;
+  }
+
+  /* En la pila, el lomo vacío deja sitio al sello, que flota a su derecha. */
+  .tomo-vacio {
+    width: calc(100% - 9rem);
+    margin-right: auto;
+  }
+
+  .tomo-vacio .tomo-titulo {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .tomo-vacio {
+    border: 2px dashed var(--color-control);
+    color: var(--color-ghost);
+  }
+
+  .tomo-num {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tomo-titulo {
+    display: -webkit-box;
+    flex: 1;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+    font-family: var(--font-shelf);
+    font-size: 19px;
+    font-stretch: 78%;
+    font-weight: 800;
+    line-height: 1.05;
+  }
+
+  .tomo-pie {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    font-family: var(--font-shelf);
+    font-size: 13px;
+    font-stretch: 80%;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: right;
+  }
+
+  .estante-nota {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  /* Pantallas anchas: los tomos de pie, alineados a la derecha de su columna. */
+  /* Desde 64rem los tomos van de pie; desde 80rem, a su grosor completo. */
+  @media (width >= 64rem) {
+    .estante {
+      align-items: flex-end;
+      height: 100%;
+    }
+
+    .estante-lomos {
+      flex: 1;
+      flex-direction: row;
+      align-items: flex-end;
+      min-height: 26rem;
+      max-height: 38rem;
+    }
+
+    .tomo {
+      /* El ancho explícito (no solo flex-basis) hace que el estante mida la suma de los lomos. */
+      flex: 0 1 auto;
+      width: calc(var(--grosor) * var(--escala, 0.74) * 1px);
+      min-width: 60px;
+      height: var(--alto);
+      margin-right: 0;
+      translate: none;
+    }
+
+    .tomo-lomo,
+    .tomo-vacio {
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      height: 100%;
+      min-height: 0;
+      padding: 16px 0;
+    }
+
+    /* El lomo vacío es el propio elemento de la fila: conserva su alto variado. */
+    .tomo-vacio {
+      height: var(--alto);
+    }
+
+    .tomo-lomo {
+      box-shadow:
+        inset -6px 0 0
+          color-mix(in srgb, var(--color-on-accent) 12%, transparent),
+        6px 0 14px var(--gg-depth);
+    }
+
+    /* Sacar un tomo: sube del estante. */
+    .tomo-lomo:hover,
+    .tomo-lomo:focus-visible {
+      translate: 0 -18px;
+    }
+
+    /* El título se lee de abajo hacia arriba, como en los lomos en español. */
+    .tomo-vacio:not(:nth-child(1 of .tomo-vacio)) {
+      display: flex;
+    }
+
+    .tomo-titulo {
+      writing-mode: vertical-rl;
+      text-wrap: balance;
+      rotate: 180deg;
+      -webkit-line-clamp: 3;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .tomo-vacio .tomo-titulo {
+      font-size: 21px;
+      white-space: normal;
+    }
+
+    .tomo-pie {
+      padding-inline: 4px;
+      font-size: 12px;
+      font-stretch: 68%;
+      text-align: center;
+    }
+
+    .tomo-pie > * {
+      white-space: nowrap;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .tomo {
+      --escala: 0.86;
+    }
+
+    .tomo-titulo {
+      font-size: 24px;
+    }
+  }
+
+  /* Los tomos suben a su lugar una sola vez, al cargar la página. */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes tomo-entra {
+      from {
+        opacity: 0;
+        translate: 0 36px;
+      }
+    }
+
+    .tomo {
+      animation-name: tomo-entra;
+      animation-duration: 0.8s;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      animation-delay: calc(var(--i) * 70ms + 100ms);
+      animation-fill-mode: backwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tomo-lomo {
+      transition: none;
+    }
+  }
+</style>

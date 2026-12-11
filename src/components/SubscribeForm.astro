@@ -1,4 +1,6 @@
 ---
+import SubscribeFields from './SubscribeFields.astro';
+
 interface Props {
   /** Id único del input (hay un formulario por página). */
   inputId: string;
@@ -38,25 +40,9 @@ const titleId = `${inputId}-titulo`;
     </h2>
     <p class="text-base leading-relaxed text-muted">{text}</p>
   </div>
-  {/* TODO: conectar con Kit. Mientras tanto el formulario no envía nada: el input no tiene `name` y el botón no es de tipo submit. */}
-  <form class="flex min-w-0 flex-[1_1_360px] flex-col gap-2">
-    <label for={inputId} class="text-sm font-medium text-fg">
-      Tu correo
-    </label>
-    <div class="flex flex-wrap gap-2.5">
-      <input
-        id={inputId}
-        type="email"
-        autocomplete="email"
-        placeholder="nombre@ejemplo.com"
-        class="h-12 min-w-0 flex-[1_1_220px] rounded-[10px] border border-control bg-bg px-4 text-[15px] text-fg placeholder:text-muted"
-      />
-      <button
-        type="button"
-        class="h-12 cursor-pointer rounded-[10px] bg-accent px-[22px] text-[15px] font-semibold text-on-accent hover:bg-accent-hover"
-      >
-        Suscribirme
-      </button>
-    </div>
-  </form>
+  <SubscribeFields
+    inputId={inputId}
+    label="Tu correo"
+    class="flex-[1_1_360px]"
+  />
 </section>

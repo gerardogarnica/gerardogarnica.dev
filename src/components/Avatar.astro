@@ -4,21 +4,38 @@ import { Image } from 'astro:assets';
 import { SITE_NAME } from '../consts';
 
 interface Props {
-  /** hero: 256 px (portada); signature: 72 px (firma); meta: 40 px (cabecera del artículo). */
+  /** hero: 116 px en móvil y 256 px desde lg (portada); signature: 72 px (firma); meta: 40 px (cabecera del artículo). */
   size: 'hero' | 'signature' | 'meta';
   /** Texto alternativo; vacío si el nombre ya aparece al lado. */
   alt?: string;
   class?: string;
+  /** Para la foto de la primera pantalla: se carga de inmediato y con prioridad alta. */
+  priority?: boolean;
 }
 
-const { size, alt = SITE_NAME, class: className } = Astro.props;
+const {
+  size,
+  alt = SITE_NAME,
+  class: className,
+  priority = false,
+} = Astro.props;
 
 const SIZES = {
-  hero: { px: 256, border: 'border-3', text: 'text-6xl' },
-  signature: { px: 72, border: 'border', text: 'text-xl' },
-  meta: { px: 40, border: 'border', text: 'text-xs' },
+  hero: {
+    px: 256,
+    sizeClass: 'size-[116px] lg:size-[256px]',
+    border: 'border-3',
+    text: 'text-3xl lg:text-6xl',
+  },
+  signature: {
+    px: 72,
+    sizeClass: 'size-[72px]',
+    border: 'border',
+    text: 'text-xl',
+  },
+  meta: { px: 40, sizeClass: 'size-10', border: 'border', text: 'text-xs' },
 } as const;
-const { px, border, text } = SIZES[size];
+const { px, sizeClass, border, text } = SIZES[size];
 
 // La foto es opcional: mientras src/assets/gerardo.jpg no exista se muestra "GG".
 const photos = import.meta.glob<{ default: ImageMetadata }>(
@@ -27,7 +44,7 @@ const photos = import.meta.glob<{ default: ImageMetadata }>(
 );
 const photo = Object.values(photos)[0]?.default;
 
-const base = `shrink-0 rounded-full border-accent ${border} ${className ?? ''}`;
+const base = `shrink-0 rounded-full border-accent ${sizeClass} ${border} ${className ?? ''}`;
 ---
 
 {photo ? (
@@ -37,13 +54,13 @@ const base = `shrink-0 rounded-full border-accent ${border} ${className ?? ''}`;
     width={px}
     height={px}
     densities={[1, 2]}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
     class={`${base} object-cover`}
-    style={{ width: `${px}px`, height: `${px}px` }}
   />
 ) : (
   <span
     class={`${base} flex items-center justify-center bg-avatar font-mono font-bold text-muted select-none ${text}`}
-    style={{ width: `${px}px`, height: `${px}px` }}
     role={alt ? 'img' : undefined}
     aria-label={alt || undefined}
     aria-hidden={alt ? undefined : 'true'}

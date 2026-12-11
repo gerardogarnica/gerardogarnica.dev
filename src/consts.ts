@@ -13,6 +13,13 @@ export const AUTHOR_BIO =
 export const SITE_TIMEZONE = 'America/Guayaquil';
 
 /**
+ * Jueves del primer envío de NETamente (AAAA-MM-DD). Mientras no haya artículos
+ * con fecha, el home calcula desde aquí las fechas de los próximos tomos.
+ * Fecha tentativa: confírmala antes del lanzamiento.
+ */
+export const FIRST_SEND_DATE: string | undefined = '2027-01-14';
+
+/**
  * Redes del footer. Un enlace con URL vacía no se muestra.
  * TODO: completar cuando estén reservados los handles.
  */

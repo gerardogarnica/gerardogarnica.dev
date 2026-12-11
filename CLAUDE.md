@@ -5,6 +5,7 @@ Sitio personal y blog de Gerardo Garnica en gerardogarnica.dev: ".NET moderno, e
 ## Fuentes de verdad
 
 - `docs/Decisión de Marca.md`: marca, estructura, stack y tono. Consúltalo antes de decidir algo de producto o diseño.
+- `DESIGN.md`: sistema visual del home (la estantería de NETamente): tokens, tipografía, componentes y reglas. Consúltalo antes de cambiar el home o llevar ese estilo a otras páginas.
 - `docs/Identidad Visual - Sitio.html` (maquetas del home, el artículo y el blog, solo en modo oscuro) y `docs/Identidad Visual - Identidad.html` (logo, color y tipografía). Son paquetes comprimidos: un grep directo no encuentra su contenido. Cómo leerlos: `.claude/rules/maquetas.md`.
 
 ## Stack (decidido)
@@ -52,8 +53,9 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 
 - El home es el blog, no un portafolio.
 - El menú va fijo arriba: Blog, Sobre mí y Proyectos.
-- NETamente no tiene página propia ni lugar en el menú. La suscripción se hace desde el formulario del home y del final de cada artículo.
+- NETamente no tiene página propia ni lugar en el menú. La suscripción se hace desde el hero del home (es su única acción) y desde el bloque del final de cada artículo.
 - El modo oscuro es el predeterminado.
+- Vista previa al compartir: todas las páginas usan la imagen genérica `public/og.png` (1200 × 630). Las etiquetas Open Graph están en `BaseLayout`, y los artículos agregan sus fechas, pilar y tags. Si cambian la frase principal o la foto, hay que regenerar la imagen.
 
 ## Qué no hacer
 
@@ -66,11 +68,12 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 ## Pendientes
 
 - **Despliegue:** con Dokploy, y un build programado después de la hora de cada envío (ver `.claude/rules/contenido.md`).
-- **Suscripción:** conectar `SubscribeForm` con Kit (tiene un `TODO`).
+- **Fecha del primer envío:** tentativa el jueves 14 de enero de 2027 (`FIRST_SEND_DATE` en `consts.ts`); falta confirmarla. Sin artículos publicados, los lomos vacíos del home se fechan desde ahí.
+- **Suscripción:** conectar con Kit el formulario de `SubscribeFields`, que comparten el hero y `SubscribeForm` (tiene un `TODO`).
 - **Tema de Shiki:** uno propio, con palabras clave en ámbar y tipos en celeste (`#7DD3FC`), como en la maqueta del artículo. Hoy se usa `github-dark`.
 - **Tabla de contenidos:** resaltar la sección activa al hacer scroll.
 - **Redes:** URLs de GitHub y LinkedIn en `SOCIAL_LINKS` (`consts.ts`). Mientras estén vacías, el footer las oculta.
 - **Textos provisionales** de `/sobre-mi` y `/proyectos` (marcados con `TODO`).
-- **Foto:** `src/assets/gerardo.jpg`. `Avatar` la detecta sola.
 - **Favicon:** siguen los de la plantilla de Astro.
+- **Vista previa por artículo:** imágenes generadas en el build con el título y el pilar de cada artículo, en lugar de la genérica.
 - **Enlace al código:** agregarlo al schema, porque el correo de NETamente lo necesita.

@@ -30,7 +30,8 @@ paths:
 
 ## Tipografía y utilidades
 
-- **Fuentes:** títulos en Space Grotesk 700, texto en Inter 400 (18 px, interlineado 1,7) y código en JetBrains Mono. Se importan por peso desde Fontsource en `global.css`; no se usa Google Fonts.
+- **Fuentes:** títulos en Space Grotesk 700, texto en Inter 400 (18 px, interlineado 1,7) y código en JetBrains Mono. Se importan desde Fontsource en `global.css`; no se usa Google Fonts.
+- **Home:** sigue el mundo de la estantería descrito en `DESIGN.md`. Sus títulos, los lomos y el sello van en Archivo condensada (`font-shelf`, extra bold, con `font-stretch` entre 68 % y 85 %), y sus colores propios son los tokens `wall`, `shelf`, `ghost`, `seal`, `on-seal` y `--gg-depth`. El resto de las páginas mantiene Space Grotesk y las tarjetas redondeadas.
 - **Logo:** `{GG}` en JetBrains Mono 700, con las llaves en ámbar.
 - **`braces`:** pone las llaves con CSS. Úsala en lugar de escribirlas en el marcado, porque Prettier las separa del texto.
 - **Otras utilidades:** `container-site` (1120 px de ancho útil) y `eyebrow` (etiqueta del pilar).

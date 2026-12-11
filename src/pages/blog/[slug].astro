@@ -35,12 +35,22 @@ interface Props {
 
 const { post, related } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, pubDate, updatedDate, pillar } = post.data;
+const { title, description, pubDate, updatedDate, pillar, tags } = post.data;
 const status = postStatus(post);
 const minutes = readingTime(post.body);
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  article={{
+    publishedTime: pubDate,
+    modifiedTime: updatedDate,
+    section: pillarName(pillar),
+    tags,
+  }}
+>
   <div class="container-site flex flex-col gap-12 pt-14 pb-20">
     <div class="grid grid-cols-1 gap-y-10 lg:grid-cols-[minmax(0,720px)_minmax(0,1fr)] lg:gap-x-14">
       <header class="flex max-w-[760px] flex-col gap-5 lg:col-span-2">
