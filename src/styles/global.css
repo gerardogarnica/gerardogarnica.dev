@@ -8,6 +8,8 @@
 @import '@fontsource/inter/600.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/700.css';
+/* Archivo con ejes de peso y ancho: la versión condensada titula el home. */
+@import '@fontsource-variable/archivo/wdth.css';
 
 /* `dark:` sigue al atributo data-theme, no a la preferencia del sistema. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -34,8 +36,14 @@
   --gg-border: #262c36; /* Tarjetas, separadores */
   --gg-border-strong: #2e3644; /* Header y hero */
   --gg-control: #3a4250; /* Bordes de inputs, chips y botones secundarios */
-  --gg-hero: #141c28;
-  --gg-hero-dots: #46536a;
+  /* Home: la pared de la estantería, el estante, los lomos vacíos y el sello. */
+  --gg-wall: #191c22;
+  --gg-wall-line: #23272e;
+  --gg-shelf: #3a3226;
+  --gg-ghost: #808897;
+  --gg-seal: #ece7da;
+  --gg-on-seal: #15171b;
+  --gg-depth: rgb(0 0 0 / 0.5); /* Sombra de los lomos y del sello */
   /* Header: un tono cálido, distinto del fondo del sitio. */
   --gg-header: rgb(29 25 19 / 0.96);
   --gg-header-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
@@ -61,8 +69,13 @@
   --gg-border: #e7e5e4;
   --gg-border-strong: #d6d3d1;
   --gg-control: #a8a29e;
-  --gg-hero: #f5f5f4;
-  --gg-hero-dots: #d6d3d1;
+  --gg-wall: #f5f5f4;
+  --gg-wall-line: #e7e5e4;
+  --gg-shelf: #a8a29e;
+  --gg-ghost: #6f6a65;
+  --gg-seal: #fefefe;
+  --gg-on-seal: #111827;
+  --gg-depth: rgb(0 0 0 / 0.16);
   --gg-header: rgb(255 251 235 / 0.96);
   --gg-header-shadow: 0 6px 20px rgb(0 0 0 / 0.08);
   --gg-avatar: #e7e5e4;
@@ -94,8 +107,12 @@
   --color-border: var(--gg-border);
   --color-border-strong: var(--gg-border-strong);
   --color-control: var(--gg-control);
-  --color-hero: var(--gg-hero);
-  --color-hero-dots: var(--gg-hero-dots);
+  --color-wall: var(--gg-wall);
+  --color-wall-line: var(--gg-wall-line);
+  --color-shelf: var(--gg-shelf);
+  --color-ghost: var(--gg-ghost);
+  --color-seal: var(--gg-seal);
+  --color-on-seal: var(--gg-on-seal);
   --color-header: var(--gg-header);
   --color-avatar: var(--gg-avatar);
   --color-callout-bg: var(--gg-callout-bg);
@@ -110,6 +127,8 @@
   --shadow-header: var(--gg-header-shadow);
 
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-shelf:
+    'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }

@@ -1,0 +1,82 @@
+---
+// Sello redondo del home: la foto del autor con su nombre y sus años de
+// experiencia alrededor. Flota inclinado junto a la estantería.
+import { Image } from 'astro:assets';
+import { SITE_NAME } from '../consts';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// La foto es opcional, como en Avatar: sin ella, el centro queda en ámbar.
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/gerardo.jpg',
+  { eager: true },
+);
+const photo = Object.values(photos)[0]?.default;
+---
+
+<figure class:list={['sello m-0', className]}>
+  <svg viewBox="0 0 200 200" class="size-full text-on-seal" aria-hidden="true">
+    <defs>
+      {/* Arriba se lee sobre el arco; abajo, el texto va de izquierda a derecha para leerse derecho. */}
+      <path id="sello-arriba" d="M28 100a72 72 0 0 1 144 0" />
+      <path id="sello-abajo" d="M18.5 100a81.5 81.5 0 0 0 163 0" />
+    </defs>
+    <circle cx="100" cy="100" r="98" class="fill-seal" />
+    <circle
+      cx="100"
+      cy="100"
+      r="92"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-dasharray="2.5 4"
+    />
+    <text class="sello-texto">
+      <textPath href="#sello-arriba" startOffset="50%" text-anchor="middle">
+        {SITE_NAME.toUpperCase()}
+      </textPath>
+    </text>
+    <text class="sello-texto">
+      <textPath href="#sello-abajo" startOffset="50%" text-anchor="middle">
+        20+ AÑOS EN SOFTWARE
+      </textPath>
+    </text>
+    <circle cx="22" cy="100" r="2.5" class="fill-accent" />
+    <circle cx="178" cy="100" r="2.5" class="fill-accent" />
+  </svg>
+  <div class="absolute inset-[18%] overflow-hidden rounded-full border-4 border-accent bg-accent">
+    {photo && (
+      <Image
+        src={photo}
+        alt={`Foto de ${SITE_NAME}`}
+        width={160}
+        densities={[1, 2]}
+        class="size-full object-cover"
+      />
+    )}
+  </div>
+  <figcaption class="sr-only">
+    {SITE_NAME}, más de 20 años en software
+  </figcaption>
+</figure>
+
+<style>
+  .sello {
+    position: relative;
+    aspect-ratio: 1;
+    rotate: -8deg;
+    filter: drop-shadow(0 18px 22px var(--gg-depth));
+  }
+
+  .sello-texto {
+    font-family: var(--font-shelf);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    fill: currentColor;
+  }
+</style>

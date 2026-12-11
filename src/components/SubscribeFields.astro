@@ -9,10 +9,26 @@ interface Props {
   hint?: string;
   /** Id del formulario, para enlazarlo con un ancla (#suscribirse). */
   id?: string;
+  /** Texto del botón. */
+  buttonLabel?: string;
+  /**
+   * rounded: el estilo del sitio (bloque del final del artículo).
+   * shelf: esquinas rectas y título condensado, el mundo de la estantería del home.
+   */
+  variant?: 'rounded' | 'shelf';
   class?: string;
 }
 
-const { inputId, label, hint, id, class: className } = Astro.props;
+const {
+  inputId,
+  label,
+  hint,
+  id,
+  buttonLabel = 'Suscribirme',
+  variant = 'rounded',
+  class: className,
+} = Astro.props;
+const shelf = variant === 'shelf';
 const hintId = `${inputId}-ayuda`;
 ---
 
@@ -28,13 +44,23 @@ const hintId = `${inputId}-ayuda`;
       autocomplete="email"
       placeholder="nombre@ejemplo.com"
       aria-describedby={hint ? hintId : undefined}
-      class="h-12 min-w-0 flex-[1_1_220px] rounded-[10px] border border-control bg-bg px-4 text-[15px] text-fg placeholder:text-muted"
+      class:list={[
+        'h-12 min-w-0 px-4 text-[15px] text-fg placeholder:text-muted',
+        shelf
+          ? 'flex-[1_1_180px] border-2 border-fg/85 bg-transparent text-base focus-visible:rounded-none'
+          : 'flex-[1_1_220px] rounded-[10px] border border-control bg-bg',
+      ]}
     />
     <button
       type="button"
-      class="h-12 cursor-pointer rounded-[10px] bg-accent px-[22px] text-[15px] font-semibold text-on-accent hover:bg-accent-hover max-sm:w-full"
+      class:list={[
+        'h-12 cursor-pointer bg-accent px-[22px] text-on-accent hover:bg-accent-hover max-sm:w-full',
+        shelf
+          ? 'font-shelf text-base font-extrabold font-stretch-[85%] focus-visible:rounded-none'
+          : 'rounded-[10px] text-[15px] font-semibold',
+      ]}
     >
-      Suscribirme
+      {buttonLabel}
     </button>
   </div>
   {hint && (

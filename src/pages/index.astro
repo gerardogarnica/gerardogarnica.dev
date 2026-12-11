@@ -6,11 +6,12 @@ import PillarCard from '../components/PillarCard.astro';
 import { LISTED_PILLARS } from '../lib/pillars';
 import { getPosts } from '../lib/posts';
 
-const posts = (await getPosts()).slice(0, 3);
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, 3);
 ---
 
 <BaseLayout>
-  <Hero />
+  <Hero posts={allPosts} />
 
   <div class="container-site">
     <section

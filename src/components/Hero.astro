@@ -1,85 +1,75 @@
 ---
-import Avatar from './Avatar.astro';
+import Seal from './Seal.astro';
+import Shelf from './Shelf.astro';
 import SubscribeFields from './SubscribeFields.astro';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  /** Artículos más recientes primero, para la estantería. */
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
 ---
 
 <section
-  class="relative overflow-hidden border-b border-border-strong bg-hero"
+  class="pared relative overflow-hidden border-b border-border-strong"
   aria-labelledby="hero-titulo"
 >
-  <div class="hero-dots absolute inset-0" aria-hidden="true"></div>
-  <div
-    class="hero-glow absolute -top-[140px] -right-20 size-[680px] rounded-full"
-    aria-hidden="true"
-  ></div>
+  <div class="pared-lomos absolute inset-0" aria-hidden="true"></div>
 
-  <div class="container-site relative flex flex-col-reverse items-center gap-6 pt-8 pb-14 sm:py-20 lg:gap-14 lg:py-16 lg:flex-row lg:justify-between">
-    <div class="flex min-w-0 flex-1 flex-col gap-4 sm:gap-[22px]">
-      <p class="font-mono text-[15px] text-accent">
-        <span class="text-subtle" aria-hidden="true">
-          //{' '}
-        </span>
-        <strong class="font-bold">NETamente</strong>, mi newsletter
-      </p>
-      <h1
-        id="hero-titulo"
-        class="text-[40px] leading-[1.05] tracking-[-0.02em] sm:text-6xl"
-      >
-        .NET moderno, explicado <span class="text-accent">en español</span>
-      </h1>
-      <p class="max-w-[600px] text-lg leading-relaxed text-fg-lead sm:text-[19px]">
-        Cada dos jueves, un artículo sobre arquitectura, .NET, EF Core o IA, con
-        ejemplos de mis más de 20 años construyendo software. Te llega completo
-        al correo, con el código.
-      </p>
-      <SubscribeFields
-        id="suscribirse"
-        inputId="email-hero"
-        label="Tu correo"
-        hint="Es gratis y te das de baja cuando quieras."
-        class="max-w-[600px] pt-2"
-      />
-    </div>
+  <div class="container-site relative grid gap-x-12 gap-y-5 pt-9 pb-12 sm:pt-14 sm:pb-16 lg:grid-cols-[29rem_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-10 lg:pt-12 xl:grid-cols-[33rem_minmax(0,1fr)] xl:gap-x-12">
+    <h1
+      id="hero-titulo"
+      class="font-shelf text-[clamp(3.25rem,13vw,5.5rem)] leading-[0.9] font-extrabold tracking-[-0.01em] text-balance font-stretch-[68%] lg:text-[clamp(4rem,10.5vh,5rem)] xl:text-[clamp(4.5rem,11vh,5.5rem)]"
+    >
+      .NET moderno, explicado <span class="text-accent">en español</span>
+    </h1>
 
-    <div class="relative size-[140px] flex-none self-start lg:size-[300px] lg:self-auto">
-      <div
-        class="absolute inset-0 rounded-full border-2 border-dashed border-accent/90"
-        aria-hidden="true"
-      ></div>
-      <Avatar
-        size="hero"
-        priority
-        class="absolute top-3 left-3 lg:top-[22px] lg:left-[22px]"
-      />
-      <span class="absolute -bottom-2 left-[45%] rounded-full lg:bottom-[18px] lg:-left-3 border border-accent bg-bg px-3.5 py-2 font-mono text-[13px] whitespace-nowrap text-fg">
-        <span class="braces">20+ años</span> en software
-      </span>
-    </div>
+    <p class="col-start-1 row-start-2 max-w-[34rem] text-[17px] md:max-w-[31rem] leading-relaxed text-fg-lead sm:text-lg">
+      <strong class="font-semibold text-fg">NETamente</strong> es mi newsletter:
+      cada dos jueves, un artículo completo sobre arquitectura, .NET, EF Core o
+      IA, con su código y con lo que aprendí en más de 20 años construyendo
+      software. Te llega al correo y queda en esta estantería.
+    </p>
+
+    <SubscribeFields
+      id="suscribirse"
+      inputId="email-hero"
+      label="Tu correo"
+      hint="Es gratis y te das de baja cuando quieras."
+      buttonLabel="Recibir el próximo tomo"
+      variant="shelf"
+      class="col-start-1 row-start-3 max-w-[34rem] self-start pt-1 md:max-w-[31rem] lg:max-w-none"
+    />
+
+    <Shelf
+      posts={posts}
+      class="col-start-1 row-start-4 mt-12 max-w-[34rem] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-none"
+    />
+
+    <Seal class="relative z-10 col-start-1 row-start-4 -mt-6 w-[8.5rem] justify-self-end self-start sm:w-[10rem] md:row-span-2 md:row-start-2 md:mt-0 md:ml-[33rem] md:w-[12rem] md:justify-self-start md:self-center lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mt-1 lg:-ml-8 lg:w-[10.5rem] lg:self-start lg:justify-self-start xl:-ml-6 xl:w-[13rem]" />
   </div>
 </section>
 
 <style>
-  /* Cuadrícula de puntos que se desvanece hacia los bordes. */
-  .hero-dots {
+  /* La pared: un brillo ámbar detrás de los tomos. */
+  .pared {
+    background-color: var(--color-wall);
     background-image: radial-gradient(
-      circle,
-      var(--color-hero-dots) 1.6px,
-      transparent 1.8px
-    );
-    background-size: 24px 24px;
-    mask-image: radial-gradient(
-      ellipse 85% 100% at 70% 45%,
-      #000 40%,
-      transparent 92%
+      ellipse 46% 60% at 74% 36%,
+      color-mix(in srgb, var(--color-accent) 20%, transparent),
+      transparent 72%
     );
   }
 
-  /* Brillo ámbar detrás de la foto. */
-  .hero-glow {
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--color-accent) 34%, transparent),
-      transparent
+  /* Lomos apenas insinuados en la pared del fondo. */
+  .pared-lomos {
+    background-image: repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-fg) 3%, transparent) 0 66px,
+      transparent 66px 72px
     );
+    mask-image: linear-gradient(to bottom, #000, transparent 75%);
   }
 </style>
