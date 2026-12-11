@@ -54,6 +54,7 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 - El menú va fijo arriba: Blog, Sobre mí y Proyectos.
 - NETamente no tiene página propia ni lugar en el menú. La suscripción se hace desde el hero del home (es su única acción) y desde el bloque del final de cada artículo.
 - El modo oscuro es el predeterminado.
+- Vista previa al compartir: todas las páginas usan la imagen genérica `public/og.png` (1200 × 630). Las etiquetas Open Graph están en `BaseLayout`, y los artículos agregan sus fechas, pilar y tags. Si cambian la frase principal o la foto, hay que regenerar la imagen.
 
 ## Qué no hacer
 
@@ -72,4 +73,5 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 - **Redes:** URLs de GitHub y LinkedIn en `SOCIAL_LINKS` (`consts.ts`). Mientras estén vacías, el footer las oculta.
 - **Textos provisionales** de `/sobre-mi` y `/proyectos` (marcados con `TODO`).
 - **Favicon:** siguen los de la plantilla de Astro.
+- **Vista previa por artículo:** imágenes generadas en el build con el título y el pilar de cada artículo, en lugar de la genérica.
 - **Enlace al código:** agregarlo al schema, porque el correo de NETamente lo necesita.
