@@ -1,6 +1,7 @@
 # Documentos de decisión: no se reformatean
 docs/
 CLAUDE.md
+.claude/
 
 # Generados
 dist/
