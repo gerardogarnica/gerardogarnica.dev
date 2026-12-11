@@ -9,9 +9,16 @@ interface Props {
   /** Texto alternativo; vacío si el nombre ya aparece al lado. */
   alt?: string;
   class?: string;
+  /** Para la foto de la primera pantalla: se carga de inmediato y con prioridad alta. */
+  priority?: boolean;
 }
 
-const { size, alt = SITE_NAME, class: className } = Astro.props;
+const {
+  size,
+  alt = SITE_NAME,
+  class: className,
+  priority = false,
+} = Astro.props;
 
 const SIZES = {
   hero: {
@@ -47,6 +54,8 @@ const base = `shrink-0 rounded-full border-accent ${sizeClass} ${border} ${class
     width={px}
     height={px}
     densities={[1, 2]}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : undefined}
     class={`${base} object-cover`}
   />
 ) : (

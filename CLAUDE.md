@@ -71,6 +71,5 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 - **Tabla de contenidos:** resaltar la sección activa al hacer scroll.
 - **Redes:** URLs de GitHub y LinkedIn en `SOCIAL_LINKS` (`consts.ts`). Mientras estén vacías, el footer las oculta.
 - **Textos provisionales** de `/sobre-mi` y `/proyectos` (marcados con `TODO`).
-- **Foto:** `src/assets/gerardo.jpg`. `Avatar` la detecta sola.
 - **Favicon:** siguen los de la plantilla de Astro.
 - **Enlace al código:** agregarlo al schema, porque el correo de NETamente lo necesita.
