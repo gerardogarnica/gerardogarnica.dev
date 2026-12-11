@@ -5,6 +5,7 @@ Sitio personal y blog de Gerardo Garnica en gerardogarnica.dev: ".NET moderno, e
 ## Fuentes de verdad
 
 - `docs/Decisión de Marca.md`: marca, estructura, stack y tono. Consúltalo antes de decidir algo de producto o diseño.
+- `DESIGN.md`: sistema visual del home (la estantería de NETamente): tokens, tipografía, componentes y reglas. Consúltalo antes de cambiar el home o llevar ese estilo a otras páginas.
 - `docs/Identidad Visual - Sitio.html` (maquetas del home, el artículo y el blog, solo en modo oscuro) y `docs/Identidad Visual - Identidad.html` (logo, color y tipografía). Son paquetes comprimidos: un grep directo no encuentra su contenido. Cómo leerlos: `.claude/rules/maquetas.md`.
 
 ## Stack (decidido)
@@ -67,6 +68,7 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 ## Pendientes
 
 - **Despliegue:** con Dokploy, y un build programado después de la hora de cada envío (ver `.claude/rules/contenido.md`).
+- **Fecha del primer envío:** definir `FIRST_SEND_DATE` en `consts.ts`. Sin artículos publicados, los lomos vacíos del home se fechan desde ahí; mientras falte, dicen "Próximo tomo".
 - **Suscripción:** conectar con Kit el formulario de `SubscribeFields`, que comparten el hero y `SubscribeForm` (tiene un `TODO`).
 - **Tema de Shiki:** uno propio, con palabras clave en ámbar y tipos en celeste (`#7DD3FC`), como en la maqueta del artículo. Hoy se usa `github-dark`.
 - **Tabla de contenidos:** resaltar la sección activa al hacer scroll.
