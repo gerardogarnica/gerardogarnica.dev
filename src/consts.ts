@@ -15,9 +15,9 @@ export const SITE_TIMEZONE = 'America/Guayaquil';
 /**
  * Jueves del primer envío de NETamente (AAAA-MM-DD). Mientras no haya artículos
  * con fecha, el home calcula desde aquí las fechas de los próximos tomos.
- * TODO: definir la fecha de lanzamiento.
+ * Fecha tentativa: confírmala antes del lanzamiento.
  */
-export const FIRST_SEND_DATE: string | undefined = undefined;
+export const FIRST_SEND_DATE: string | undefined = '2027-01-14';
 
 /**
  * Redes del footer. Un enlace con URL vacía no se muestra.

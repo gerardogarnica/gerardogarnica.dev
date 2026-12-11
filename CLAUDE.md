@@ -68,7 +68,7 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 ## Pendientes
 
 - **Despliegue:** con Dokploy, y un build programado después de la hora de cada envío (ver `.claude/rules/contenido.md`).
-- **Fecha del primer envío:** definir `FIRST_SEND_DATE` en `consts.ts`. Sin artículos publicados, los lomos vacíos del home se fechan desde ahí; mientras falte, dicen "Próximo tomo".
+- **Fecha del primer envío:** tentativa el jueves 14 de enero de 2027 (`FIRST_SEND_DATE` en `consts.ts`); falta confirmarla. Sin artículos publicados, los lomos vacíos del home se fechan desde ahí.
 - **Suscripción:** conectar con Kit el formulario de `SubscribeFields`, que comparten el hero y `SubscribeForm` (tiene un `TODO`).
 - **Tema de Shiki:** uno propio, con palabras clave en ámbar y tipos en celeste (`#7DD3FC`), como en la maqueta del artículo. Hoy se usa `github-dark`.
 - **Tabla de contenidos:** resaltar la sección activa al hacer scroll.
