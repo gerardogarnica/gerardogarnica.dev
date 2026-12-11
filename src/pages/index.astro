@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Hero from '../components/Hero.astro';
 import PillarCard from '../components/PillarCard.astro';
-import SubscribeForm from '../components/SubscribeForm.astro';
 import { LISTED_PILLARS } from '../lib/pillars';
 import { getPosts } from '../lib/posts';
 
@@ -14,7 +13,10 @@ const posts = (await getPosts()).slice(0, 3);
   <Hero />
 
   <div class="container-site">
-    <section class="flex flex-col gap-7 py-16" aria-labelledby="recientes">
+    <section
+      class="flex flex-col gap-7 pt-12 pb-16"
+      aria-labelledby="recientes"
+    >
       <div class="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="recientes" class="text-[28px] sm:text-[32px]">
           Artículos recientes
@@ -36,7 +38,7 @@ const posts = (await getPosts()).slice(0, 3);
       )}
     </section>
 
-    <section class="flex flex-col gap-7 pt-10 pb-16" aria-labelledby="pilares">
+    <section class="flex flex-col gap-7 pt-10 pb-24" aria-labelledby="pilares">
       <h2 id="pilares" class="text-[28px] sm:text-[32px]">
         De qué escribo
       </h2>
@@ -52,13 +54,5 @@ const posts = (await getPosts()).slice(0, 3);
         ))}
       </ul>
     </section>
-
-    <div class="mt-10 mb-20">
-      <SubscribeForm
-        inputId="email-home"
-        title="Un artículo cada dos jueves, directo a tu correo"
-        text="El artículo completo, con código y sin relleno. Te das de baja cuando quieras."
-      />
-    </div>
   </div>
 </BaseLayout>

@@ -52,7 +52,7 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 
 - El home es el blog, no un portafolio.
 - El menú va fijo arriba: Blog, Sobre mí y Proyectos.
-- NETamente no tiene página propia ni lugar en el menú. La suscripción se hace desde el formulario del home y del final de cada artículo.
+- NETamente no tiene página propia ni lugar en el menú. La suscripción se hace desde el hero del home (es su única acción) y desde el bloque del final de cada artículo.
 - El modo oscuro es el predeterminado.
 
 ## Qué no hacer
@@ -66,7 +66,7 @@ pnpm format   # Prettier con los plugins de Astro y Tailwind
 ## Pendientes
 
 - **Despliegue:** con Dokploy, y un build programado después de la hora de cada envío (ver `.claude/rules/contenido.md`).
-- **Suscripción:** conectar `SubscribeForm` con Kit (tiene un `TODO`).
+- **Suscripción:** conectar con Kit el formulario de `SubscribeFields`, que comparten el hero y `SubscribeForm` (tiene un `TODO`).
 - **Tema de Shiki:** uno propio, con palabras clave en ámbar y tipos en celeste (`#7DD3FC`), como en la maqueta del artículo. Hoy se usa `github-dark`.
 - **Tabla de contenidos:** resaltar la sección activa al hacer scroll.
 - **Redes:** URLs de GitHub y LinkedIn en `SOCIAL_LINKS` (`consts.ts`). Mientras estén vacías, el footer las oculta.

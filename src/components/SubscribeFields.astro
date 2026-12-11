@@ -1,0 +1,45 @@
+---
+// Campo de correo y botón de NETamente. Lo usan el hero del home y el bloque
+// de suscripción del final de cada artículo (SubscribeForm).
+interface Props {
+  /** Id único del input (hay un formulario por página). */
+  inputId: string;
+  label: string;
+  /** Texto bajo el campo; se asocia al input con aria-describedby. */
+  hint?: string;
+  /** Id del formulario, para enlazarlo con un ancla (#suscribirse). */
+  id?: string;
+  class?: string;
+}
+
+const { inputId, label, hint, id, class: className } = Astro.props;
+const hintId = `${inputId}-ayuda`;
+---
+
+{/* TODO: conectar con Kit. Mientras tanto el formulario no envía nada: el input no tiene `name` y el botón no es de tipo submit. */}
+<form id={id} class:list={['flex min-w-0 flex-col gap-2', className]}>
+  <label for={inputId} class="text-sm font-medium text-fg">
+    {label}
+  </label>
+  <div class="flex flex-wrap gap-2.5">
+    <input
+      id={inputId}
+      type="email"
+      autocomplete="email"
+      placeholder="nombre@ejemplo.com"
+      aria-describedby={hint ? hintId : undefined}
+      class="h-12 min-w-0 flex-[1_1_220px] rounded-[10px] border border-control bg-bg px-4 text-[15px] text-fg placeholder:text-muted"
+    />
+    <button
+      type="button"
+      class="h-12 cursor-pointer rounded-[10px] bg-accent px-[22px] text-[15px] font-semibold text-on-accent hover:bg-accent-hover max-sm:w-full"
+    >
+      Suscribirme
+    </button>
+  </div>
+  {hint && (
+    <p id={hintId} class="text-sm leading-relaxed text-muted">
+      {hint}
+    </p>
+  )}
+</form>
