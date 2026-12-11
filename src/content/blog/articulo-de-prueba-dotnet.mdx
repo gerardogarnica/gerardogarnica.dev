@@ -1,0 +1,49 @@
+---
+title: 'Minimal APIs o controladores: cuál elegir hoy'
+description: 'Artículo de prueba del pilar .NET y C#: las diferencias que importan y cómo decidir en tu proyecto.'
+pubDate: 2026-12-17
+pillar: dotnet
+tags: ['prueba', 'aspnet-core']
+draft: true
+---
+
+Este es un artículo de prueba del pilar **.NET y C#**. Es un borrador: se ve con `pnpm dev`, pero no se publica en producción ni en el RSS.
+
+## Dos formas de exponer una API
+
+ASP.NET Core ofrece dos modelos para construir endpoints HTTP:
+
+- **Controladores:** clases que heredan de `ControllerBase`, con atributos de ruta y filtros.
+- **Minimal APIs:** endpoints declarados directamente sobre la aplicación, con menos ceremonia.
+
+## Un endpoint con Minimal APIs
+
+Así se ve un endpoint que devuelve un pedido por su id:
+
+```csharp title="Program.cs"
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<IPedidoRepositorio, PedidoRepositorio>();
+
+var app = builder.Build();
+
+app.MapGet("/pedidos/{id:guid}", async (Guid id, IPedidoRepositorio repo, CancellationToken ct) =>
+{
+    var pedido = await repo.ObtenerPorId(id, ct);
+    return pedido is null ? Results.NotFound() : Results.Ok(pedido);
+});
+
+app.Run();
+```
+
+<Callout>
+  No es una decisión para toda la vida: los dos modelos conviven en la misma
+  aplicación, así que puedes migrar un endpoint a la vez.
+</Callout>
+
+## Cómo decidir
+
+Si tu equipo ya trabaja con controladores y filtros, no hay prisa por cambiar. Para servicios nuevos y pequeños, las Minimal APIs suelen ser más directas.
+
+## Conclusión
+
+Elige el modelo que haga más fácil leer y probar tus endpoints.

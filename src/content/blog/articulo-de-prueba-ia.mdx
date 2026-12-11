@@ -1,0 +1,47 @@
+---
+title: 'Microsoft.Extensions.AI: una sola abstracción para cualquier LLM'
+description: 'Artículo de prueba del pilar IA en .NET: cambia de proveedor de modelo sin tocar tu código.'
+pubDate: 2026-12-31
+pillar: ia
+tags: ['prueba', 'llm']
+draft: true
+---
+
+Este es un artículo de prueba del pilar **IA en .NET**. Es un borrador: se ve con `pnpm dev`, pero no se publica en producción ni en el RSS.
+
+## El problema de atarse a un proveedor
+
+Cada proveedor de modelos tiene su propio SDK. Si tu código depende de uno en concreto, cambiar de modelo obliga a tocar toda la aplicación.
+
+## Una interfaz común
+
+`Microsoft.Extensions.AI` define abstracciones como `IChatClient`, que cada proveedor implementa. Tu código solo conoce la interfaz:
+
+```csharp title="ResumenService.cs"
+public sealed class ResumenService(IChatClient chat)
+{
+    public async Task<string> Resumir(string texto, CancellationToken ct)
+    {
+        var respuesta = await chat.GetResponseAsync(
+            $"Resume en tres frases:\n\n{texto}",
+            cancellationToken: ct);
+
+        return respuesta.Text;
+    }
+}
+```
+
+<Callout>
+  El proveedor se elige al registrar el `IChatClient` en el contenedor de
+  dependencias; el servicio no cambia.
+</Callout>
+
+## Qué ganas
+
+- Cambiar de modelo sin reescribir la lógica.
+- Probar el servicio con un `IChatClient` falso.
+- Agregar caché, telemetría o reintentos como capas alrededor del cliente.
+
+## Conclusión
+
+Una abstracción pequeña te da libertad para elegir el modelo que mejor encaje en cada momento.
