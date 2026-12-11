@@ -1,59 +1,215 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ArticleCard from '../components/ArticleCard.astro';
 import Hero from '../components/Hero.astro';
-import PillarCard from '../components/PillarCard.astro';
-import { LISTED_PILLARS } from '../lib/pillars';
-import { getPosts } from '../lib/posts';
+import PostDate from '../components/PostDate.astro';
+import { LISTED_PILLARS, pillarName, pillarUrl } from '../lib/pillars';
+import { getPosts, postUrl } from '../lib/posts';
+import { readingTime } from '../lib/reading-time';
 
-const allPosts = await getPosts();
-const posts = allPosts.slice(0, 3);
+const posts = await getPosts();
+
+// Índice de la colección: los seis tomos más recientes, con su número.
+const indice = posts.slice(0, 6).map((post, index) => ({
+  post,
+  number: String(posts.length - index).padStart(2, '0'),
+  minutes: readingTime(post.body),
+}));
+
+// Lomos pequeños de cada sección: sus tomos, del más antiguo al más reciente.
+const MAX_MINI_LOMOS = 12;
+const ALTOS_MINI = [46, 40, 52, 43, 49, 38];
+const lomosPorPilar = (key: string) =>
+  [...posts]
+    .reverse()
+    .filter((post) => post.data.pillar === key)
+    .map((post) => readingTime(post.body));
 ---
 
 <BaseLayout>
-  <Hero posts={allPosts} />
+  <Hero posts={posts} />
 
   <div class="container-site">
-    <section
-      class="flex flex-col gap-7 pt-12 pb-16"
-      aria-labelledby="recientes"
-    >
+    <section class="flex flex-col gap-8 pt-16 pb-20" aria-labelledby="indice">
       <div class="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="recientes" class="text-[28px] sm:text-[32px]">
-          Artículos recientes
+        <h2
+          id="indice"
+          class="font-shelf text-[40px] leading-none font-extrabold font-stretch-[72%] sm:text-[52px]"
+        >
+          Índice de la colección
         </h2>
         <a href="/blog/" class="text-[15px] font-semibold no-underline">
-          Ver todos →
+          Ver todos los artículos
         </a>
       </div>
-      {posts.length === 0 ? (
-        <p class="text-muted">Todavía no hay artículos publicados.</p>
+
+      {indice.length === 0 ? (
+        <p class="max-w-[60ch] text-lg leading-relaxed text-muted">
+          El primer tomo todavía está en la imprenta. Deja tu correo arriba y te
+          llega el jueves que salga.
+        </p>
       ) : (
-        <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-6">
-          {posts.map((post) => (
-            <li class="flex">
-              <ArticleCard post={post} variant="card" />
+        <ol class="border-t-2 border-fg">
+          {indice.map(({ post, number, minutes }) => (
+            <li class="border-b border-border">
+              <a
+                href={postUrl(post)}
+                class="indice-fila group relative grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-6 text-fg no-underline hover:text-fg sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-8"
+              >
+                <span class="indice-num pt-1 font-mono text-lg font-bold text-accent tabular-nums">
+                  {number}
+                </span>
+                <span class="flex min-w-0 flex-col gap-2">
+                  <span class="font-shelf text-[26px] leading-[1.05] font-extrabold font-stretch-[80%] group-hover:text-accent-hover sm:text-[30px]">
+                    {post.data.title}
+                  </span>
+                  <span class="max-w-[68ch] text-base leading-relaxed text-muted">
+                    {post.data.description}
+                  </span>
+                </span>
+                <span class="col-start-2 flex flex-wrap gap-x-3 text-sm text-muted sm:col-start-3 sm:flex-col sm:items-end sm:pt-2 sm:text-right">
+                  <span class="font-semibold text-fg">
+                    {pillarName(post.data.pillar)}
+                  </span>
+                  <span>{minutes} min de lectura</span>
+                  <PostDate date={post.data.pubDate} />
+                </span>
+              </a>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </section>
 
-    <section class="flex flex-col gap-7 pt-10 pb-24" aria-labelledby="pilares">
-      <h2 id="pilares" class="text-[28px] sm:text-[32px]">
-        De qué escribo
+    <section class="flex flex-col gap-8 pb-24" aria-labelledby="secciones">
+      <h2
+        id="secciones"
+        class="font-shelf text-[40px] leading-none font-extrabold font-stretch-[72%] sm:text-[52px]"
+      >
+        Las secciones de la estantería
       </h2>
-      <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
-        {LISTED_PILLARS.map((pillar, index) => (
-          <li
-            class="flex [&>a]:flex-1"
-            data-reveal
-            style={`--reveal-index: ${index}`}
-          >
-            <PillarCard pillar={pillar} />
-          </li>
-        ))}
+      <ul class="grid gap-x-12 sm:grid-cols-2">
+        {LISTED_PILLARS.map((pillar, index) => {
+          const lomos = lomosPorPilar(pillar.key);
+          const count = lomos.length;
+          const visibles = lomos.slice(-MAX_MINI_LOMOS);
+          return (
+            <li
+              class="flex border-t border-border"
+              data-reveal
+              style={`--reveal-index: ${index % 2}`}
+            >
+              <a
+                href={pillarUrl(pillar.key)}
+                class="group flex flex-1 flex-col gap-3 py-8 text-fg no-underline hover:text-fg"
+              >
+                <span class="font-shelf text-[34px] leading-none font-extrabold font-stretch-[75%] group-hover:text-accent-hover sm:text-[40px]">
+                  {pillar.name}
+                </span>
+                <span class="max-w-[48ch] text-base leading-relaxed text-muted">
+                  {pillar.description}
+                </span>
+                <span class="mt-2 flex items-end gap-3">
+                  <span class="mini-estante" aria-hidden="true">
+                    {count === 0 ? (
+                      <span class="mini-lomo mini-lomo-vacio" />
+                    ) : (
+                      visibles.map((minutes, i) => (
+                        <span
+                          class="mini-lomo"
+                          style={`--grosor: ${Math.min(22, Math.max(12, Math.round(8 + minutes * 1.2)))}px; --alto: ${ALTOS_MINI[i % ALTOS_MINI.length]}px; --i: ${i}`}
+                        />
+                      ))
+                    )}
+                  </span>
+                  <span class="pb-0.5 text-sm text-muted tabular-nums">
+                    {count === 0
+                      ? 'Sin tomos todavía'
+                      : `${count} ${count === 1 ? 'tomo' : 'tomos'}`}
+                    {count > visibles.length &&
+                      ` (los ${visibles.length} más recientes)`}
+                  </span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
   </div>
 </BaseLayout>
+
+<style>
+  /*
+   * Al pasar el mouse (o con el foco), la fila se comporta como un tomo que se
+   * saca del estante: asoma un lomo ámbar en el margen y el número avanza.
+   */
+  .indice-fila::before {
+    content: '';
+    position: absolute;
+    inset-block: 14px;
+    left: -16px;
+    width: 5px;
+    background-color: var(--color-accent);
+    scale: 1 0;
+    transform-origin: bottom;
+    transition: scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .indice-num {
+    transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .indice-fila:hover::before,
+  .indice-fila:focus-visible::before {
+    scale: 1 1;
+  }
+
+  .indice-fila:hover .indice-num,
+  .indice-fila:focus-visible .indice-num {
+    translate: 8px 0;
+  }
+
+  /* Tramo de estantería de cada sección: un lomo por tomo, sobre su estante. */
+  .mini-estante {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 7rem;
+    min-height: 54px;
+    padding-inline: 6px;
+    border-bottom: 5px solid var(--color-shelf);
+  }
+
+  .mini-lomo {
+    display: block;
+    width: var(--grosor);
+    height: var(--alto);
+    background-color: var(--color-accent);
+    box-shadow: inset -2px 0 0
+      color-mix(in srgb, var(--color-on-accent) 14%, transparent);
+    transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * 30ms);
+  }
+
+  .mini-lomo-vacio {
+    width: 16px;
+    height: 44px;
+    border: 2px dashed var(--color-ghost);
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* Al pasar por la sección, sus tomos asoman un poco del estante. */
+  a:hover .mini-lomo:not(.mini-lomo-vacio),
+  a:focus-visible .mini-lomo:not(.mini-lomo-vacio) {
+    translate: 0 -5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mini-lomo,
+    .indice-fila::before,
+    .indice-num {
+      transition: none;
+    }
+  }
+</style>
