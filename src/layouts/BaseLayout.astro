@@ -35,8 +35,12 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       // Oscuro por defecto; el modo claro se activa si se guardó esa preferencia.
-      if (localStorage.getItem('theme') === 'light') {
-        document.documentElement.dataset.theme = 'light';
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch {
+        // Sin acceso a localStorage: se queda en oscuro.
       }
     </script>
   </head>
